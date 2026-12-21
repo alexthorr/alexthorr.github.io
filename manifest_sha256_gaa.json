@@ -1,0 +1,41 @@
+{
+  "created_utc": "2026-12-21T21:23:14Z",
+  "files": {
+    "gaa_fig1_clingen_benchmark_en.png": {
+      "sha256": "52f12bcdb32123901e06e66221cbfc7264479cacc2180160e8f0b4f5dc9d188d",
+      "bytes": 336874
+    },
+    "gaa_fig1_clingen_benchmark_es.png": {
+      "sha256": "6f9e4b5b563b0c52646f558c3bdff63907045cce0b6434b4b32fa5b9a514ca89",
+      "bytes": 355843
+    },
+    "gaa_fig2_3d_biophysics_en.png": {
+      "sha256": "477406c32cd00d7b7c90f11a046cc951788ba3574f7af15e103654262f918a63",
+      "bytes": 626536
+    },
+    "gaa_fig2_3d_biophysics_es.png": {
+      "sha256": "1cd5d47340c9cd79be38aeee30645e472ced51d9e190704071f28416f51cf652",
+      "bytes": 624427
+    },
+    "5NN5.pdb": {
+      "sha256": "e3e18e4556e966e7e0ce6eccd8832ee94c27a22df133cee9cb828d35b463be09",
+      "bytes": 616491
+    },
+    "gaa_variants_lean.csv": {
+      "sha256": "345abff4ca92a0111ed1a2abb4f7ff742f365060d3be4af78feab6d3da7fd8c1",
+      "bytes": 358633
+    },
+    "propka3_5NN5_ionizable_clean.csv": {
+      "sha256": "3c45de2a819e88bb4e1750ae3f756eeab06ec34562a4fd94b567247b8611c3e0",
+      "bytes": 15968
+    },
+    "gaa_10_variants_3d.csv": {
+      "sha256": "f3382d487abafb7eedf6c33aa38d33bb93510409fe6b76b48923955aeb2f825c",
+      "bytes": 3466
+    },
+    "gaa_lean_summary.json": {
+      "sha256": "d1a45a61fb917f32c074e3cb8673449510a019e1f985326679f91625580657d5",
+      "bytes": 19173
+    }
+  }
+}

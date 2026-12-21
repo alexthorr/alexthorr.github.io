@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caso GAA (Pompe) | PhD Alejandro Hernández Herrera — Bioinformática Estructural Q1</title>
+  <meta name="description" content="Caso demostrativo reproducible de impacto de variantes missense en α-glucosidasa ácida lisosomal (GAA, P10253): ClinGen SVI (AlphaMissense + REVEL), PDB 5NN5 + chaperona 1-deoxynojirimycin (NOJ), PROPKA3 pH 4.8 vs 7.0 y DDGun3D antisimétrico." />
+  <meta property="og:title" content="Caso Estructural GAA (Enfermedad de Pompe) — PhD Alejandro Hernández Herrera" />
+  <meta property="og:description" content="De 2,164 variantes missense a hipótesis mecanísticas auditables en 3D: benchmark ClinVar (AUROC 0.9773), PROPKA3 a pH lisosomal y visor interactivo PDB 5NN5 + chaperona NOJ." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://alexthorr.github.io/gaa-pompe.html" />
+  <meta property="og:image" content="https://alexthorr.github.io/assets/img/gaa_fig1_clingen_benchmark_es.png" />
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f766e'/%3E%3Cpolygon points='32,12 49,22 49,42 32,52 15,42 15,22' fill='none' stroke='%23ffffff' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%235eead4'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
+
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-alt: #f0f4f8;
+      --ink: #0f172a;
+      --ink-secondary: #334155;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --teal: #0f766e;
+      --teal-dark: #0b5c56;
+      --teal-light: #14b8a6;
+      --teal-soft: #ecfdf5;
+      --teal-ring: rgba(15, 118, 110, 0.14);
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --blue: #0369a1;
+      --blue-soft: #f0f9ff;
+      --purple: #7e22ce;
+      --purple-soft: #faf5ff;
+      --red: #b91c1c;
+      --red-soft: #fef2f2;
+      --lab-bg: #0b1220;
+      --lab-panel: #111c30;
+      --lab-border: rgba(148, 163, 184, 0.22);
+      --lab-ink: #f8fafc;
+      --lab-muted: #94a3b8;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px -6px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 20px 44px -12px rgba(15, 23, 42, 0.16);
+      --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --container: 1200px;
+      --nav-h: 72px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 18px); }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+    .mono { font-family: var(--font-mono); }
+    .container { width: 100%; max-width: var(--container); margin: 0 auto; padding: 0 24px; }
+
+    /* Navbar (matching alexthorr.github.io) */
+    .navbar {
+      position: sticky; top: 0; z-index: 100; height: var(--nav-h);
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; font-family: var(--font-display); font-weight: 700; font-size: 0.96rem; color: var(--ink); }
+    .brand-mark {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--teal), #0b5c56);
+      color: #fff; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .brand-sub { display: block; font-family: var(--font-sans); font-size: 0.72rem; font-weight: 500; color: var(--muted); }
+    .nav-links { display: flex; align-items: center; gap: 20px; font-size: 0.87rem; font-weight: 500; color: var(--ink-secondary); }
+    .nav-links a:hover { color: var(--teal); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .lang-toggle { display: inline-flex; padding: 3px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 999px; }
+    .lang-btn { border: none; background: transparent; padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; color: var(--muted); transition: all 0.16s; }
+    .lang-btn.active { background: var(--teal); color: #fff; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: 10px; font-size: 0.88rem; font-weight: 600;
+      border: 1px solid transparent; transition: all 0.18s;
+    }
+    .btn-sm { padding: 7px 14px; font-size: 0.82rem; }
+    .btn-primary { background: var(--teal); color: #fff; box-shadow: 0 4px 14px rgba(15, 118, 110, 0.25); }
+    .btn-primary:hover { background: var(--teal-dark); transform: translateY(-1px); }
+    .btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--border-strong); }
+    .btn-secondary:hover { border-color: var(--teal); color: var(--teal); }
+
+    /* Hero */
+    .hero { padding: 42px 0 38px; border-bottom: 1px solid var(--border); background: radial-gradient(circle at 85% 10%, rgba(15, 118, 110, 0.08), transparent 46%), var(--bg); }
+    .hero-grid { display: grid; grid-template-columns: 1.02fr 1.08fr; gap: 28px; align-items: start; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px;
+      border-radius: 999px; font-size: 0.76rem; font-weight: 600;
+      background: var(--teal-soft); color: var(--teal); border: 1px solid rgba(15, 118, 110, 0.24);
+      margin-bottom: 14px;
+    }
+    .eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal-light); }
+    h1 { font-family: var(--font-display); font-size: clamp(1.75rem, 3.1vw, 2.45rem); line-height: 1.16; letter-spacing: -0.025em; margin: 0 0 12px; }
+    .hero-lead { font-size: 0.98rem; color: var(--ink-secondary); margin: 0 0 20px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; margin-bottom: 18px; }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--teal);
+      border-radius: 12px; padding: 12px 14px; box-shadow: var(--shadow-sm);
+    }
+    .kpi-val { font-family: var(--font-display); font-size: 1.32rem; font-weight: 800; color: var(--teal); line-height: 1.15; }
+    .kpi-lbl { font-size: 0.78rem; font-weight: 600; color: var(--ink); margin-top: 3px; }
+    .kpi-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+    .epistemic-box {
+      background: var(--blue-soft); border-left: 4px solid var(--blue); border-radius: 0 10px 10px 0;
+      padding: 11px 14px; font-size: 0.80rem; color: var(--ink-secondary); margin-bottom: 18px;
+    }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    /* Interactive 3D Lab Card (matching alexthorr.github.io dark lab viewport) */
+    .lab-card {
+      background: var(--lab-bg); color: var(--lab-ink); border: 1px solid var(--lab-border);
+      border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-lg);
+    }
+    .lab-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 13px 16px; background: var(--lab-panel); border-bottom: 1px solid var(--lab-border);
+    }
+    .lab-title { font-family: var(--font-display); font-size: 0.88rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .lab-badge { font-family: var(--font-mono); font-size: 0.72rem; padding: 3px 9px; border-radius: 999px; background: rgba(20, 184, 166, 0.16); color: #5eead4; border: 1px solid rgba(94, 234, 212, 0.28); }
+    .lab-controls { display: flex; gap: 6px; flex-wrap: wrap; }
+    .lab-btn {
+      background: rgba(255,255,255,0.06); color: #cbd5e1; border: 1px solid var(--lab-border);
+      border-radius: 7px; padding: 4px 9px; font-size: 0.72rem; font-weight: 600; transition: all 0.15s;
+    }
+    .lab-btn:hover, .lab-btn.active { background: var(--teal); color: #fff; border-color: var(--teal-light); }
+    .viewer-stage { position: relative; width: 100%; height: 370px; background: var(--lab-bg); }
+    #mol3d-viewer { width: 100%; height: 100%; position: relative; }
+    .viewer-loading {
+      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 8px; background: rgba(11, 18, 32, 0.86); color: #e2e8f0; font-size: 0.82rem; z-index: 10;
+    }
+    .viewer-loading.hidden { display: none; }
+    .lab-variant-bar {
+      padding: 11px 14px; background: var(--lab-panel); border-top: 1px solid var(--lab-border);
+    }
+    .lab-bar-label { font-size: 0.71rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--lab-muted); margin-bottom: 7px; font-weight: 600; }
+    .var-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .var-pill {
+      font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600;
+      padding: 4px 9px; border-radius: 7px; border: 1px solid var(--lab-border);
+      background: rgba(255, 255, 255, 0.04); color: #e2e8f0; transition: all 0.14s;
+    }
+    .var-pill:hover { border-color: #5eead4; }
+    .var-pill.pill-plp { border-left: 3px solid #ef4444; }
+    .var-pill.pill-vus { border-left: 3px solid #f59e0b; }
+    .var-pill.pill-blb { border-left: 3px solid #14b8a6; }
+    .var-pill.active { background: var(--teal); color: #fff; border-color: #5eead4; }
+    .lab-telemetry {
+      padding: 12px 15px; border-top: 1px solid var(--lab-border); background: #0d1627;
+      font-size: 0.78rem;
+    }
+    .tel-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }
+    .tel-item { background: rgba(255,255,255,0.04); border: 1px solid rgba(148,163,184,0.14); border-radius: 8px; padding: 6px 8px; }
+    .tel-k { font-size: 0.66rem; text-transform: uppercase; color: var(--lab-muted); }
+    .tel-v { font-family: var(--font-mono); font-size: 0.77rem; font-weight: 700; color: #f8fafc; margin-top: 1px; }
+    .tel-note { font-size: 0.77rem; color: #cbd5e1; margin: 0; line-height: 1.48; }
+
+    /* Sections */
+    .section { padding: 54px 0; }
+    .section-alt { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .sec-eyebrow { font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--teal); margin-bottom: 6px; }
+    h2 { font-family: var(--font-display); font-size: clamp(1.35rem, 2.2vw, 1.85rem); line-height: 1.22; margin: 0 0 10px; }
+    .sec-lead { font-size: 0.95rem; color: var(--ink-secondary); max-width: 780px; margin: 0 0 26px; }
+
+    .cards-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 20px 22px; box-shadow: var(--shadow-sm);
+    }
+    .section-alt .card { background: var(--bg); }
+    .card h3 { font-family: var(--font-display); font-size: 1.0rem; margin: 0 0 8px; color: var(--ink); }
+    .card p { font-size: 0.86rem; color: var(--ink-secondary); margin: 0; }
+    .tag {
+      display: inline-block; font-size: 0.70rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 8px;
+    }
+    .tag-teal { background: var(--teal-soft); color: var(--teal); }
+    .tag-purple { background: var(--purple-soft); color: var(--purple); }
+    .tag-amber { background: var(--amber-soft); color: var(--amber); }
+    .tag-red { background: var(--red-soft); color: var(--red); }
+    .tag-blue { background: var(--blue-soft); color: var(--blue); }
+
+    /* Figures */
+    .fig-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 16px; box-shadow: var(--shadow-sm); margin-bottom: 24px;
+    }
+    .fig-card img { border-radius: 8px; cursor: zoom-in; border: 1px solid var(--border); }
+    .fig-caption { font-size: 0.82rem; color: var(--ink-secondary); margin-top: 12px; line-height: 1.55; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    thead th {
+      text-align: left; padding: 11px 12px; background: var(--surface-alt); color: var(--ink);
+      font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 2px solid var(--teal);
+      white-space: nowrap;
+    }
+    tbody td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tbody tr:hover { background: rgba(15, 118, 110, 0.035); }
+    .badge-cls { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.71rem; font-weight: 700; white-space: nowrap; }
+    .cls-plp { background: #fee2e2; color: #991b1b; }
+    .cls-vus { background: #fef3c7; color: #92400e; }
+    .cls-blb { background: #dcfce7; color: #166534; }
+    .focus-3d-btn {
+      font-size: 0.73rem; font-weight: 700; padding: 4px 9px; border-radius: 7px;
+      background: var(--teal-soft); color: var(--teal); border: 1px solid rgba(15, 118, 110, 0.3);
+      white-space: nowrap;
+    }
+    .focus-3d-btn:hover { background: var(--teal); color: #fff; }
+
+    /* CTA Banner */
+    .cta-banner {
+      background: linear-gradient(135deg, #0b1220 0%, #0f766e 100%);
+      color: #fff; border-radius: var(--radius-lg); padding: 34px 36px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 22px;
+      box-shadow: var(--shadow-lg);
+    }
+    .cta-banner h2 { color: #fff; margin-bottom: 8px; }
+    .cta-banner p { color: #cbd5e1; max-width: 640px; margin: 0; font-size: 0.92rem; }
+    .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn-white { background: #fff; color: #0f172a; }
+    .btn-white:hover { background: #ecfdf5; color: var(--teal-dark); }
+    .btn-outline-w { background: transparent; color: #fff; border-color: rgba(255,255,255,0.4); }
+    .btn-outline-w:hover { background: rgba(255,255,255,0.12); }
+
+    /* References & Footer */
+    .ref-list { padding-left: 20px; margin: 0; font-size: 0.83rem; color: var(--ink-secondary); }
+    .ref-list li { margin-bottom: 7px; }
+    .ref-list a { color: var(--teal); text-decoration: underline; text-underline-offset: 2px; }
+    footer { padding: 28px 0 38px; border-top: 1px solid var(--border); font-size: 0.80rem; color: var(--muted); }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 999; background: rgba(11, 18, 32, 0.92);
+      display: none; align-items: center; justify-content: center; padding: 24px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-height: 88vh; max-width: 94vw; border-radius: 10px; background: #fff; padding: 8px; }
+    .lightbox-close {
+      position: absolute; top: 18px; right: 24px; background: rgba(255,255,255,0.14); color: #fff;
+      border: 1px solid rgba(255,255,255,0.3); border-radius: 999px; width: 40px; height: 40px; font-size: 1.25rem;
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .cards-3 { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .tel-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 20.5 7 20.5 17 12 22 3.5 17 3.5 7"></polygon>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </span>
+        <span>
+          PhD Alejandro Hernández Herrera
+          <span class="brand-sub" data-i18n="brandSub">Quimioinformática · Bioinformática Estructural</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navegación del caso">
+        <a href="index.html" data-i18n="navHome">← Portafolio</a>
+        <a href="#contexto" data-i18n="navWhy">Por qué GAA</a>
+        <a href="#benchmark" data-i18n="navBench">ClinGen SVI</a>
+        <a href="#biofisica" data-i18n="navBio">Biofísica 3D</a>
+        <a href="#alcance" data-i18n="navScope">Servicio Q1</a>
+        <a href="#referencias" data-i18n="navRefs">Referencias</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="lang-toggle" role="group" aria-label="Idioma / Language">
+          <button type="button" class="lang-btn active" data-lang="es">ES</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <a href="index.html#contacto" class="btn btn-primary btn-sm" data-i18n="navCta">Cotizar estudio</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO + LIVE 3DMOL.JS LAB -->
+  <section class="hero" id="top">
+    <div class="container hero-grid">
+      <div>
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          <span data-i18n="heroEyebrow">Caso Demostrativo Público · GAA (P10253) · Enfermedad de Pompe</span>
+        </div>
+
+        <h1 data-i18n="heroTitle">De 2,164 variantes missense a hipótesis estructurales auditables en GAA</h1>
+
+        <p class="hero-lead" data-i18n="heroLead">
+          Cómo un diseño computacional reproducible de estándar Q1/Q2 integra calibración clínica ClinGen SVI, cristalografía holo con chaperona farmacológica (PDB 5NN5 + 1-deoxynojirimycin), pH lisosomal real (PROPKA3) y estabilidad ΔΔG antisimétrica para priorizar Variantes de Significado Incierto (VUS) antes del laboratorio húmedo.
+        </p>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-val">2,164</div>
+            <div class="kpi-lbl" data-i18n="kpi1Lbl">Variantes missense únicas</div>
+            <div class="kpi-sub" data-i18n="kpi1Sub">936 ClinVar VUS · 254 P/LP · 38 B/LB</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val">AUROC 0.9773</div>
+            <div class="kpi-lbl" data-i18n="kpi2Lbl">AlphaMissense en ClinVar</div>
+            <div class="kpi-sub" data-i18n="kpi2Sub">PR-AUC 0.9966 · Especificidad 100 % (PP3_Mod+)</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val">22 flips pH</div>
+            <div class="kpi-lbl" data-i18n="kpi3Lbl">PROPKA3 (pH 4.8 ↔ 7.0)</div>
+            <div class="kpi-sub" data-i18n="kpi3Sub">Asp404, Asp616, Asp645 y Glu521 en sitio activo</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val">0.000 kcal/mol</div>
+            <div class="kpi-lbl" data-i18n="kpi4Lbl">Error antisimetría DDGun3D</div>
+            <div class="kpi-sub" data-i18n="kpi4Sub">PDB 5NN5 (2.00 Å) · Manifiesto SHA-256</div>
+          </div>
+        </div>
+
+        <div class="epistemic-box" data-i18n="epistemicNote">
+          <strong>Rigor ACMG/AMP:</strong> La evidencia computacional (PP3/BP4) y el modelado biofísico 3D no clasifican clínicamente una VUS como patogénica confirmada. Su propósito es priorizar hipótesis mecanísticas falsables (catálisis vs. plegamiento) para optimizar ensayos experimentales y publicaciones Q1/Q2.
+        </div>
+
+        <div class="hero-cta">
+          <a href="#biofisica" class="btn btn-primary" data-i18n="ctaTable">Ver tabla de 10 variantes 3D</a>
+          <a href="index.html#contacto" class="btn btn-secondary" data-i18n="ctaConsult">Solicitar este diseño para tu gen</a>
+        </div>
+      </div>
+
+      <!-- Interactive 3Dmol.js Molecular Viewport -->
+      <div class="lab-card" id="visor3d">
+        <div class="lab-head">
+          <div class="lab-title">
+            <span data-i18n="labTitle">Laboratorio 3D Interactivo · GAA + Chaperona</span>
+            <span class="lab-badge">PDB 5NN5 · 2.00 Å · NOJ</span>
+          </div>
+          <div class="lab-controls">
+            <button type="button" class="lab-btn" id="btnOverview" data-i18n="btnOverview">Vista completa</button>
+            <button type="button" class="lab-btn" id="btnSurface" data-i18n="btnSurface">Superficie</button>
+            <button type="button" class="lab-btn" id="btnSpin" data-i18n="btnSpin">Rotar</button>
+          </div>
+        </div>
+
+        <div class="viewer-stage">
+          <div id="mol3d-viewer"></div>
+          <div id="viewer-loading" class="viewer-loading">
+            <span data-i18n="viewerLoading">Cargando cristal PDB 5NN5 (α-glucosidasa ácida + 1-deoxynojirimycin)...</span>
+          </div>
+        </div>
+
+        <div class="lab-variant-bar">
+          <div class="lab-bar-label" data-i18n="labSelectLabel">Haz clic en una variante para enfocar su microambiente 3D (rojo = P/LP · ámbar = VUS · verde = B/LB):</div>
+          <div class="var-pills" id="variant-pills"></div>
+        </div>
+
+        <div class="lab-telemetry">
+          <div class="tel-grid">
+            <div class="tel-item"><div class="tel-k" data-i18n="telVar">Variante</div><div class="tel-v" id="tel-var">5NN5 + NOJ</div></div>
+            <div class="tel-item"><div class="tel-k">AM / REVEL</div><div class="tel-v" id="tel-scores">AUROC 0.977</div></div>
+            <div class="tel-item"><div class="tel-k">ΔΔG_folding</div><div class="tel-v" id="tel-ddg">Antisim. 0.0</div></div>
+            <div class="tel-item"><div class="tel-k" data-i18n="telDist">Dist. a NOJ / RSA</div><div class="tel-v" id="tel-dist">Sitio activo</div></div>
+          </div>
+          <p class="tel-note" id="tel-note"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 1: WHY GAA IS AN IDEAL FLAGSHIP -->
+  <section class="section" id="contexto">
+    <div class="container">
+      <div class="sec-eyebrow" data-i18n="sec1Eyebrow">01 · Relevancia Fisiológica, Bioquímica y Farmacológica</div>
+      <h2 data-i18n="sec1Title">Por qué GAA (P10253) es el ejemplo perfecto de biología estructural traslacional</h2>
+      <p class="sec-lead" data-i18n="sec1Lead">
+        Anclada al gen HGNC <strong>GAA</strong> (cromosoma 17, Ensembl <code>ENSG00000171298</code>, transcrito MANE Select <code>ENST00000302262</code> / <code>NM_000152</code>, UniProtKB <code>P10253</code>, 952 aa), la α-glucosidasa ácida lisosomal degrada glucógeno en el lisosoma y su deficiencia causa la enfermedad de Pompe.
+      </p>
+
+      <div class="cards-3">
+        <div class="card">
+          <span class="tag tag-teal" data-i18n="c1Tag">Farmacología y Chaperonas</span>
+          <h3 data-i18n="c1Title">Terapia enzimática y chaperonas estabilizadoras</h3>
+          <p data-i18n="c1Text">
+            Además de la terapia de reemplazo enzimático (ERT), las chaperonas farmacológicas de molécula pequeña como <strong>1-deoxynojirimycin (NOJ / duvoglustat)</strong> y <strong>miglustat</strong> (co-administrado con cipaglucosidasa alfa en ensayos clínicos fase III PROPEL) estabilizan el plegamiento de GAA a pH neutro (RE/sangre) y se liberan en el lisosoma ácido (pH ~4.8). Distinguir mutaciones de <em>catálisis</em> frente a defectos de <em>plegamiento</em> es clave para priorizar experimentos de rescate.
+          </p>
+        </div>
+
+        <div class="card">
+          <span class="tag tag-purple" data-i18n="c2Tag">Reto Técnico Q1</span>
+          <h3 data-i18n="c2Title">Péptido señal, maduración proteolítica y PTMs</h3>
+          <p data-i18n="c2Text">
+            GAA posee un <strong>péptido señal (1–27)</strong>, un <strong>propéptido (28–69)</strong> y sufre cortes secuenciales hasta las formas lisosomales maduras de <strong>76 kDa (123–952)</strong> y <strong>70 kDa (204–952)</strong>, además de <strong>7 sitios de N-glicosilación</strong> (marcaje M6P para tráfico lisosomal) y <strong>5 puentes disulfuro</strong> (tres en el dominio P-type trefoil 80–131). Sin anclaje estricto HGVS/UniProt, los errores de numeración sobre cristales PDB arruinan el análisis.
+          </p>
+        </div>
+
+        <div class="card">
+          <span class="tag tag-amber" data-i18n="c3Tag">Cuello de Botella Clínico</span>
+          <h3 data-i18n="c3Title">936 VUS reales frente a 292 controles ClinVar</h3>
+          <p data-i18n="c3Text">
+            Tras escanear <code>6,718</code> registros SNV en MyVariant/dbNSFP e integrar <code>18,088</code> sustituciones de AlphaMissense AFDB (fusionando <code>61</code> redundancias nucleotídicas), nuestro catálogo curado suma <strong>2,164 variantes missense únicas</strong>: <code>254</code> P/LP (<code>162</code> ≥2★), <code>38</code> B/LB (<code>29</code> ≥2★) y <strong><code>936</code> ClinVar VUS</strong> que requieren priorización estructural antes del laboratorio húmedo.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: CLINGEN SVI BENCHMARK -->
+  <section class="section section-alt" id="benchmark">
+    <div class="container">
+      <div class="sec-eyebrow" data-i18n="sec2Eyebrow">02 · Calibración ClinGen SVI (Sin Votación Circular)</div>
+      <h2 data-i18n="sec2Title">Un modelo no supervisado vs. uno supervisado: por qué la calibración importa</h2>
+      <p class="sec-lead" data-i18n="sec2Lead">
+        Para esta demostración ligera ejecutamos únicamente dos predictores emblemáticos de paradigmas opuestos —<strong>AlphaMissense</strong> (no supervisado estructural) y <strong>REVEL</strong> (meta-predictor supervisado)— sobre el 100 % de los controles clínicos de GAA, aplicando umbrales calibrados de probabilidad posterior <strong>ClinGen SVI (PP3/BP4)</strong>.
+      </p>
+
+      <div class="fig-card">
+        <img id="img-fig1" src="assets/img/gaa_fig1_clingen_benchmark_es.png" alt="Benchmark ClinVar GAA y estratificación ClinGen SVI" data-zoom />
+        <p class="fig-caption" data-i18n="fig1Cap">
+          <strong>Figura 1.</strong> (A) Curvas ROC sobre los 292 controles ClinVar de GAA (<code>N+ = 254</code> P/LP vs. <code>N− = 38</code> B/LB; cobertura 100 %). Ambos alcanzan discriminación excelente (AUROC 0.9773 y 0.9719; en subconjunto ≥2★: 0.9732 y 0.9666), pero operan con perfiles distintos en el umbral calibrado <code>PP3_Moderate+</code>: AlphaMissense mantiene <strong>especificidad del 100 %</strong> (0 falsos positivos) con mayor estrictez, mientras REVEL eleva la sensibilidad (79.5 %) con 94.7 % de especificidad. (B) Esta diferencia se refleja al estratificar las <strong>936 VUS</strong> (Spearman ρ = 0.8251): AlphaMissense prioriza 29 VUS en <code>PP3_Moderate+</code> frente a 238 en REVEL, evidenciando por qué el filtrado multi-capa 3D es indispensable.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="thPred">Predictor (Demostración)</th>
+              <th data-i18n="thPar">Paradigma</th>
+              <th data-i18n="thCov">Cobertura</th>
+              <th>AUROC (IC 95 %)</th>
+              <th>PR-AUC (IC 95 %)</th>
+              <th>AUROC (≥2★)</th>
+              <th data-i18n="thSens">Sens. PP3_Mod+</th>
+              <th data-i18n="thSpec">Espec. PP3_Mod+</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>AlphaMissense</strong></td>
+              <td data-i18n="parUnsup">No supervisado / 3D-PLM</td>
+              <td class="mono">100.0 %</td>
+              <td class="mono"><strong>0.9773</strong> [0.958–0.991]</td>
+              <td class="mono"><strong>0.9966</strong> [0.994–0.999]</td>
+              <td class="mono">0.9732</td>
+              <td class="mono">14.6 % (58.7 % Supp+)</td>
+              <td class="mono"><strong>100.0 %</strong></td>
+            </tr>
+            <tr>
+              <td><strong>REVEL</strong></td>
+              <td data-i18n="parSup">Supervisado / Meta-predictor</td>
+              <td class="mono">100.0 %</td>
+              <td class="mono"><strong>0.9719</strong> [0.937–0.996]</td>
+              <td class="mono"><strong>0.9948</strong> [0.986–0.999]</td>
+              <td class="mono">0.9666</td>
+              <td class="mono"><strong>79.5 %</strong> (90.6 % Supp+)</td>
+              <td class="mono">94.7 %</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: 3D BIOPHYSICS + PROPKA3 + 10 ANCHOR VARIANTS -->
+  <section class="section" id="biofisica">
+    <div class="container">
+      <div class="sec-eyebrow" data-i18n="sec3Eyebrow">03 · Biofísica Estructural en PDB 5NN5 (2.00 Å)</div>
+      <h2 data-i18n="sec3Title">Estabilidad ≠ Función: mapeo ΔΔG antisimétrico y pH lisosomal real</h2>
+      <p class="sec-lead" data-i18n="sec3Lead">
+        Sobre el cristal experimental <strong>PDB 5NN5</strong> (2.00 Å, GAA humana en complejo con 1-deoxynojirimycin <code>NOJ</code>, cobertura de 1,919/2,164 variantes), evaluamos <code>PROPKA3</code> entre pH lisosomal (4.8) y retículo endoplasmático (7.0) junto con estabilidad termodinámica antisimétrica (<code>DDGun3D</code>, convención unificada <code>ΔΔG_folding &gt; 0 kcal/mol</code> = desestabilizante, error máx. = 0.000 kcal/mol).
+      </p>
+
+      <div class="fig-card">
+        <img id="img-fig2" src="assets/img/gaa_fig2_3d_biophysics_es.png" alt="Mapa estructural 3D en PDB 5NN5 y auditoría PROPKA3" data-zoom />
+        <p class="fig-caption" data-i18n="fig2Cap">
+          <strong>Figura 2.</strong> (A) Relación entre estabilidad <code>ΔΔG_folding</code> (DDGun3D) y distancia mínima a la chaperona <code>NOJ</code> en <code>PDB 5NN5</code>. Las mutaciones del bolsillo catalítico (≤ 8 Å, zona violeta) como <code>R600C</code> o la VUS <code>D404V</code> pueden mostrar <code>ΔΔG &lt; 0</code> porque alteran la catálisis y no el plegamiento global; en cambio, mutaciones distales enterradas como <code>W746S</code> (+4.50 kcal/mol), <code>C103G</code> (+3.37) y las VUS <code>L169P</code> (+3.53) y <code>L328P</code> (+3.19) provocan colapso hidrofóbico severo. (B) Auditoría <code>PROPKA3</code> sobre 196 cadenas laterales ionizables: los 5 residuos con cambio de protonación más cercanos a <code>NOJ</code> (<code>Asp404</code>, <code>Asp616</code>, <code>Asp645</code>, <code>Asp406</code> y <code>Glu521</code>, entre 2.56 y 7.39 Å) cambian de carga entre pH 7.0 y 4.8, mientras el nucleófilo <code>Asp518</code> (pKa 3.47) permanece aniónico y listo para la catálisis ácida.
+        </p>
+      </div>
+
+      <h3 style="font-family:var(--font-display);font-size:1.12rem;margin:26px 0 12px;" data-i18n="tbl10Title">
+        Cohorte demostrativa de 10 variantes verificadas en PDB 5NN5 (haz clic en «Ver 3D» para inspeccionarlas)
+      </h3>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>HGVS (GRCh38)</th>
+              <th data-i18n="thGrp">Grupo</th>
+              <th>AM / REVEL</th>
+              <th>ΔΔG_folding</th>
+              <th data-i18n="thDistNoj">Dist. NOJ</th>
+              <th>RSA</th>
+              <th data-i18n="thMech">Hipótesis / Arquetipo Mecanístico</th>
+              <th data-i18n="thAct">3D</th>
+            </tr>
+          </thead>
+          <tbody id="variants-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: LEAN DEMO VS FULL Q1 CONSULTING SERVICE -->
+  <section class="section section-alt" id="alcance">
+    <div class="container">
+      <div class="sec-eyebrow" data-i18n="sec4Eyebrow">04 · Transparencia de Alcance Metodológico</div>
+      <h2 data-i18n="sec4Title">Demostración ligera en esta página vs. Servicio Completo de Consultoría Q1/Q2</h2>
+      <p class="sec-lead" data-i18n="sec4Lead">
+        Esta página muestra una ejecución intencionalmente compacta y reproducible para divulgación técnica. En proyectos de investigación contratados para publicación en revistas Q1/Q2 o priorización preclínica, desplegamos la arquitectura auditada completa:
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:20%;" data-i18n="scCol1">Capa Analítica</th>
+              <th style="width:34%;" data-i18n="scCol2">Ejecutado en esta Demo (GAA)</th>
+              <th style="width:46%;" data-i18n="scCol3">Servicio Completo de Consultoría Q1/Q2</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong data-i18n="scR1">1. Predicción ClinGen SVI</strong></td>
+              <td data-i18n="scR1d">2 predictores de referencia (<code>AlphaMissense</code> + <code>REVEL</code>) con AUROC/PR-AUC bootstrap.</td>
+              <td data-i18n="scR1f">Batería completa calibrada (<code>AlphaMissense</code>, <code>ESM1b</code>, <code>popEVE</code>, <code>REVEL</code>, <code>VARITY_R</code>, <code>BayesDel</code>, <code>VEST4</code>, <code>MutPred2</code>) + contraste histórico y módulo de rescate de discordancias PTM.</td>
+            </tr>
+            <tr>
+              <td><strong data-i18n="scR2">2. Conservación Evolutiva</strong></td>
+              <td data-i18n="scR2d">Mapeo funcional UniProtKB (sitios activos, 7 N-glicosilaciones, 5 disulfuros y dominios).</td>
+              <td data-i18n="scR2f"><strong>ConSurf Bayesiano</strong> (150 homólogos MAFFT + Rate4Site/WAG), entropía de Shannon, JSD y frecuencia alélica específica (<code>WT%</code> vs. <code>MUT%</code>) para rescatar falsos negativos y detectar reversiones ancestrales.</td>
+            </tr>
+            <tr>
+              <td><strong data-i18n="scR3">3. Estructura 3D y ΔΔG</strong></td>
+              <td data-i18n="scR3d">Cristal holo <code>PDB 5NN5</code> (2.00 Å) + <code>PROPKA3</code> (pH 4.8 vs. 7.0) + <code>DDGun3D</code> antisimétrico.</td>
+              <td data-i18n="scR3f">Consenso <strong>ThermoMPNN + DDGun3D</strong> (+ FoldX opcional), reproducibilidad inter-cristal (p. ej. <code>5NN5</code> vs. <code>5NN4</code>/<code>8CB1</code>/<code>9GTW</code>) y sensibilidad <strong>PDB vs. AlphaFold DB</strong> con QC <code>pLDDT</code>/<code>PAE</code> y MolProbity.</td>
+            </tr>
+            <tr>
+              <td><strong data-i18n="scR4">4. Redes, Docking y DM</strong></td>
+              <td data-i18n="scR4d">Microambiente 3D (<code>RSA</code>, vecinos ≤ 5 Å, contactos polares y distancia a chaperona <code>NOJ</code>).</td>
+              <td data-i18n="scR4f">Red <strong>STRING v12.5</strong> con sensibilidad sin <em>textmining</em>, enriquecimiento Reactome/KEGG/GO, validación de ligandos/chaperonas con <strong>Docking Vina 1.2.7 + ProLIF</strong> y paquetes de <strong>Dinámica Molecular multirréplica (estándar JCIM, ≥ 3 réplicas)</strong> para GPU/HPC.</td>
+            </tr>
+            <tr>
+              <td><strong data-i18n="scR5">5. Auditoría Q1 y FAIR</strong></td>
+              <td data-i18n="scR5d">Manifiesto <code>SHA-256</code> y verificación numérica texto-vs-disco.</td>
+              <td data-i18n="scR5f">Protocolo preregistrable OSF, auditoría adversaria anti-<em>desk-rejection</em> de 8 dimensiones, libro suplementario FAIR/DOME para Zenodo, auditoría de citas y declaración ética de IA (<strong>COPE / ICMJE 2026</strong>).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: CTA + VERIFIED REFERENCES -->
+  <section class="section" id="referencias">
+    <div class="container">
+      <div class="cta-banner" style="margin-bottom:44px;">
+        <div>
+          <h2 data-i18n="ctaBannerTitle">¿Tienes variantes VUS por priorizar o un manuscrito rumbo a revistas Q1/Q2?</h2>
+          <p data-i18n="ctaBannerDesc">
+            Trabajo como consultor independiente con investigadores principales (PIs), laboratorios wet-lab, tesistas y equipos de biotech en LATAM, España y modalidad global remota. Convierte tu proteína de interés en un estudio reproducible, auditable y defendible ante revisores.
+          </p>
+        </div>
+        <div class="cta-actions">
+          <a href="index.html#contacto" class="btn btn-white" data-i18n="ctaBtn1">Solicitar cotización</a>
+          <a href="https://www.linkedin.com/in/alejandro-hern%C3%A1ndez-herrera31/" target="_blank" rel="noopener noreferrer" class="btn btn-outline-w">LinkedIn</a>
+          <a href="mailto:alexhdz3110@gmail.com?subject=Consulta%20Estudio%20Computacional%20de%20Variantes%20Q1" class="btn btn-outline-w">Email</a>
+        </div>
+      </div>
+
+      <div class="sec-eyebrow" data-i18n="refEyebrow">05 · Trazabilidad y Referencias Verificadas</div>
+      <h2 data-i18n="refTitle">Fuentes primarias y bibliografía clave</h2>
+      <p style="font-size:0.84rem;color:var(--ink-secondary);margin:0 0 14px;" data-i18n="refNote">
+        Datos primarios recuperados directamente de <strong>UniProtKB</strong> (<code>P10253</code>), <strong>Ensembl</strong> (<code>ENSG00000171298</code> / <code>ENST00000302262</code>), <strong>RCSB PDB</strong> (<code>5NN5</code>, <code>5NN4</code>, <code>8CB1</code>, <code>9GTW</code>), <strong>ClinVar</strong>, <strong>MyVariant/dbNSFP</strong> y <strong>AlphaFold DB</strong>, auditados mediante checksums en <a href="manifest_sha256_gaa.json" style="color:var(--teal);text-decoration:underline;"><code>manifest_sha256_gaa.json</code></a>.
+      </p>
+
+      <ol class="ref-list">
+        <li>Roig-Zamboni V, Cobucci-Ponzano B, Iacono R, et al. Structure of human lysosomal acid α-glucosidase—a guide for the treatment of Pompe disease. <em>Nature Communications</em>. 2017;8:1111. <a href="https://pubmed.ncbi.nlm.nih.gov/29061980/" target="_blank" rel="noopener noreferrer">PMID: 29061980</a> · PDB: <code>5NN5</code>, <code>5NN4</code>.</li>
+        <li>Flanagan JJ, Rossi B, Tang K, et al. The pharmacological chaperone 1-deoxynojirimycin increases the activity and lysosomal trafficking of multiple mutant forms of acid alpha-glucosidase. <em>Human Mutation</em>. 2009;30(12):1683–1692. <a href="https://pubmed.ncbi.nlm.nih.gov/19862843/" target="_blank" rel="noopener noreferrer">PMID: 19862843</a>.</li>
+        <li>Kato A, Nakagome I, Kanekiyo U, et al. 5-C-heptyl-1-deoxynojirimycin as a high-affinity thermodynamic stabilizer rescuing M519V Pompe patient fibroblasts (ΔTm +15 °C). <em>Journal of Medicinal Chemistry</em>. 2022;65(3):2329–2341. <a href="https://pubmed.ncbi.nlm.nih.gov/35072486/" target="_blank" rel="noopener noreferrer">PMID: 35072486</a>.</li>
+        <li>Schoser B, Roberts M, Byrne BJ, et al. Safety and efficacy of cipaglucosidase alfa plus miglustat versus alglucosidase alfa plus placebo in late-onset Pompe disease (PROPEL): a phase 3 trial. <em>The Lancet Neurology</em>. 2021;20(12):1027–1037. <a href="https://pubmed.ncbi.nlm.nih.gov/34800400/" target="_blank" rel="noopener noreferrer">PMID: 34800400</a>.</li>
+        <li>Schoser B, Kishnani PS, Bratkovic D, et al. 104-week efficacy and safety of cipaglucosidase alfa plus miglustat in adults with late-onset Pompe disease (ATB200-07). <em>Journal of Neurology</em>. 2024;271:2810–2823. <a href="https://pubmed.ncbi.nlm.nih.gov/38418563/" target="_blank" rel="noopener noreferrer">PMID: 38418563</a>.</li>
+        <li>Pejaver V, Byrne AB, Feng BJ, et al. Calibration of computational tools for missense variant pathogenicity classification and ClinGen recommendations for PP3/BP4 criteria. <em>Am J Hum Genet</em>. 2022;109(12):2163–2177. · Bergquist T, et al. <em>Genetics in Medicine</em>. 2025.</li>
+        <li>Montanucci L, Capriotti E, Frank Y, Ben-Tal N, Fariselli P. DDGun: an untrained method for the prediction of protein stability changes upon single and multiple point variations. <em>BMC Bioinformatics</em>. 2019;20(Suppl 14):335.</li>
+      </ol>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 <strong>PhD Alejandro Hernández Herrera</strong> · <span data-i18n="footSub">Quimioinformática &amp; Bioinformática Estructural</span></span>
+      <span><a href="index.html" style="color:var(--teal);font-weight:600;" data-i18n="footBack">Volver al portafolio principal</a> · <a href="mailto:alexhdz3110@gmail.com">alexhdz3110@gmail.com</a></span>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Vista ampliada de figura">
+    <button type="button" class="lightbox-close" id="lbClose" aria-label="Cerrar">×</button>
+    <img id="lbImg" src="" alt="" />
+  </div>
+
+  <script>
+    const VARIANTS = [
+      {
+        key: "R600C", hgvsp: "p.Arg600Cys", pos: 600, coord: "chr17:80112621:C>T",
+        cls: "plp", grpEs: "ClinVar P/LP (3★)", grpEn: "ClinVar P/LP (3★)",
+        am: 0.834, revel: 0.915, ddg: -1.21, raw: "+1.21", dist: 3.15, rsa: 0.0, nbr: 17,
+        mechEs: "Sitio de unión al sustrato (3.15 Å de NOJ, contactos con Asp518 y Glu521). Estabilidad ≠ función: ΔΔG negativo pero anula catálisis.",
+        mechEn: "Substrate-binding site (3.15 Å from NOJ, contacts Asp518 & Glu521). Stability ≠ function: negative ΔΔG yet abolishes catalysis."
+      },
+      {
+        key: "M519V", hgvsp: "p.Met519Val", pos: 519, coord: "chr17:80110944:A>G",
+        cls: "plp", grpEs: "ClinVar P/LP (2★)", grpEn: "ClinVar P/LP (2★)",
+        am: 0.728, revel: 0.967, ddg: 0.10, raw: "-0.10", dist: 3.93, rsa: 0.0, nbr: 13,
+        mechEs: "Adyacente al nucleófilo Asp518 (1.34 Å). Rescatada experimentalmente por chaperona derivada de DNJ (Kato 2022); muestra discordancia AM (0.728) vs REVEL (0.967).",
+        mechEn: "Adjacent to catalytic nucleophile Asp518 (1.34 Å). Experimentally rescued by DNJ-derived chaperone (Kato 2022); illustrates AM (0.728) vs REVEL (0.967) discordance."
+      },
+      {
+        key: "W746S", hgvsp: "p.Trp746Ser", pos: 746, coord: "chr17:80117015:G>C",
+        cls: "plp", grpEs: "ClinVar P/LP (3★)", grpEn: "ClinVar P/LP (3★)",
+        am: 0.858, revel: 0.919, ddg: 4.50, raw: "-4.50", dist: 21.66, rsa: 0.0, nbr: 18,
+        mechEs: "Colapso severo del núcleo hidrofóbico distal (ΔVol −138.8 Å³, 18 vecinos, RSA 0 %). Arquetipo clásico de desestabilización termodinámica (+4.50 kcal/mol).",
+        mechEn: "Severe distal hydrophobic core collapse (ΔVol −138.8 Å³, 18 neighbors, RSA 0%). Archetypal thermodynamic destabilization (+4.50 kcal/mol)."
+      },
+      {
+        key: "C103G", hgvsp: "p.Cys103Gly", pos: 103, coord: "chr17:80104893:T>G",
+        cls: "plp", grpEs: "ClinVar P/LP (3★)", grpEn: "ClinVar P/LP (3★)",
+        am: 0.927, revel: 0.985, ddg: 3.37, raw: "-3.37", dist: 43.49, rsa: 0.0, nbr: 14,
+        mechEs: "Rompe el puente disulfuro Cys103–Cys127 del dominio P-type trefoil a 43.5 Å del sitio activo (+3.37 kcal/mol), afectando maduración y tráfico.",
+        mechEn: "Breaks disulfide bond Cys103–Cys127 in the P-type trefoil domain 43.5 Å from the active site (+3.37 kcal/mol), impairing maturation and trafficking."
+      },
+      {
+        key: "D404V", hgvsp: "p.Asp404Val", pos: 404, coord: "chr17:80108713:A>T",
+        cls: "vus", grpEs: "VUS Priorizada (In Silico)", grpEn: "Prioritized VUS (In Silico)",
+        am: 0.979, revel: 0.938, ddg: -2.85, raw: "+2.85", dist: 2.56, rsa: 0.0, nbr: 11,
+        mechEs: "Hipótesis prioritaria: sustituye directamente al residuo de unión al sustrato Asp404 (2.56 Å de NOJ, cambio pKa = 5.23 entre pH 4.8 y 7.0). Impacto catalítico/electrostático.",
+        mechEn: "Top hypothesis: directly mutates substrate-binding residue Asp404 (2.56 Å from NOJ, PROPKA3 pKa = 5.23 pH 4.8↔7.0 flip). Direct catalytic/electrostatic disruption."
+      },
+      {
+        key: "W613R", hgvsp: "p.Trp613Arg", pos: 613, coord: "chr17:80112660:T>C",
+        cls: "vus", grpEs: "VUS Priorizada (In Silico)", grpEn: "Prioritized VUS (In Silico)",
+        am: 0.988, revel: 0.972, ddg: 2.41, raw: "-2.41", dist: 3.32, rsa: 0.0, nbr: 18,
+        mechEs: "Hipótesis de doble impacto: carga positiva no compensada enterrada a 3.32 Å de NOJ (frente al catalizador Asp616) con desestabilización fuerte (+2.41 kcal/mol).",
+        mechEn: "Dual-hit hypothesis: uncompensated buried positive charge 3.32 Å from NOJ (next to acid/base catalyst Asp616) plus strong destabilization (+2.41 kcal/mol)."
+      },
+      {
+        key: "L169P", hgvsp: "p.Leu169Pro", pos: 169, coord: "chr17:80105092:T>C",
+        cls: "vus", grpEs: "VUS Priorizada (In Silico)", grpEn: "Prioritized VUS (In Silico)",
+        am: 0.972, revel: 0.924, ddg: 3.53, raw: "-3.53", dist: 40.89, rsa: 0.6, nbr: 16,
+        mechEs: "Hipótesis de plegamiento distal: prolina rígida en lámina β N-terminal enterrada (RSA 0.6 %, +3.53 kcal/mol). Candidata racional para ensayo de termoestabilidad/chaperona.",
+        mechEn: "Distal folding hypothesis: rigid proline in buried N-terminal β-sheet (RSA 0.6%, +3.53 kcal/mol). Rational candidate for thermostability/chaperone testing."
+      },
+      {
+        key: "L328P", hgvsp: "p.Leu328Pro", pos: 328, coord: "chr17:80108317:T>C",
+        cls: "vus", grpEs: "VUS Priorizada (In Silico)", grpEn: "Prioritized VUS (In Silico)",
+        am: 0.980, revel: 0.941, ddg: 3.19, raw: "-3.19", dist: 28.74, rsa: 0.0, nbr: 15,
+        mechEs: "Hipótesis de colapso hidrofóbico enterrado (RSA 0 %, ΔVol −54 Å³, +3.19 kcal/mol) a 28.7 Å de NOJ, con alta concordancia AM/REVEL.",
+        mechEn: "Buried hydrophobic core collapse hypothesis (RSA 0%, ΔVol −54 Å³, +3.19 kcal/mol) 28.7 Å from NOJ, high AM/REVEL concordance."
+      },
+      {
+        key: "L226V", hgvsp: "p.Leu226Val", pos: 226, coord: "chr17:80105878:C>G",
+        cls: "blb", grpEs: "Control B/LB (3★)", grpEn: "Control B/LB (3★)",
+        am: 0.071, revel: 0.159, ddg: 0.14, raw: "-0.14", dist: 45.39, rsa: 41.0, nbr: 5,
+        mechEs: "Control negativo de superficie (RSA 41 %, 45.4 Å de NOJ): sustitución alifática conservativa, BP4_Moderate en ambos predictores y ΔΔG neutro (+0.14 kcal/mol).",
+        mechEn: "Surface negative control (RSA 41%, 45.4 Å from NOJ): conservative aliphatic change, BP4_Moderate in both predictors and neutral ΔΔG (+0.14 kcal/mol)."
+      },
+      {
+        key: "V718I", hgvsp: "p.Val718Ile", pos: 718, coord: "chr17:80113329:G>A",
+        cls: "blb", grpEs: "Control B/LB (3★)", grpEn: "Control B/LB (3★)",
+        am: 0.077, revel: 0.193, ddg: -0.32, raw: "+0.32", dist: 29.26, rsa: 4.2, nbr: 8,
+        mechEs: "Control negativo enterrado conservativo (RSA 4.2 %): demuestra que el enterramiento por sí solo no implica daño cuando el empaquetamiento es tolerado (−0.32 kcal/mol).",
+        mechEn: "Conservative buried negative control (RSA 4.2%): shows burial alone does not imply disruption when packing is tolerated (−0.32 kcal/mol)."
+      }
+    ];
+
+    const I18N = {
+      es: {
+        brandSub: "Quimioinformática · Bioinformática Estructural",
+        navHome: "← Portafolio", navWhy: "Por qué GAA", navBench: "ClinGen SVI", navBio: "Biofísica 3D", navScope: "Servicio Q1", navRefs: "Referencias", navCta: "Cotizar estudio",
+        heroEyebrow: "Caso Demostrativo Público · GAA (P10253) · Enfermedad de Pompe",
+        heroTitle: "De 2,164 variantes missense a hipótesis estructurales auditables en GAA",
+        heroLead: "Cómo un diseño computacional reproducible de estándar Q1/Q2 integra calibración clínica ClinGen SVI, cristalografía holo con chaperona farmacológica (PDB 5NN5 + 1-deoxynojirimycin), pH lisosomal real (PROPKA3) y estabilidad ΔΔG antisimétrica para priorizar Variantes de Significado Incierto (VUS) antes del laboratorio húmedo.",
+        kpi1Lbl: "Variantes missense únicas", kpi1Sub: "936 ClinVar VUS · 254 P/LP · 38 B/LB",
+        kpi2Lbl: "AlphaMissense en ClinVar", kpi2Sub: "PR-AUC 0.9966 · Especificidad 100 % (PP3_Mod+)",
+        kpi3Lbl: "PROPKA3 (pH 4.8 ↔ 7.0)", kpi3Sub: "Asp404, Asp616, Asp645 y Glu521 en sitio activo",
+        kpi4Lbl: "Error antisimetría DDGun3D", kpi4Sub: "PDB 5NN5 (2.00 Å) · Manifiesto SHA-256",
+        epistemicNote: "Rigor ACMG/AMP: La evidencia computacional (PP3/BP4) y el modelado biofísico 3D no clasifican clínicamente una VUS como patogénica confirmada. Su propósito es priorizar hipótesis mecanísticas falsables (catálisis vs. plegamiento) para optimizar ensayos experimentales y publicaciones Q1/Q2.",
+        ctaTable: "Ver tabla de 10 variantes 3D", ctaConsult: "Solicitar este diseño para tu gen",
+        labTitle: "Laboratorio 3D Interactivo · GAA + Chaperona",
+        btnOverview: "Vista completa", btnSurface: "Superficie", btnSpin: "Rotar",
+        viewerLoading: "Cargando cristal PDB 5NN5 (α-glucosidasa ácida + 1-deoxynojirimycin)...",
+        labSelectLabel: "Haz clic en una variante para enfocar su microambiente 3D (rojo = P/LP · ámbar = VUS · verde = B/LB):",
+        telVar: "Variante", telDist: "Dist. a NOJ / RSA",
+        overviewNote: "Vista global de GAA humana (PDB 5NN5, 2.00 Å) en complejo con la chaperona 1-deoxynojirimycin (NOJ, cian) en el bolsillo catalítico (Asp518 nucleófilo y Asp616 ácido/base en magenta). Selecciona cualquier variante arriba para inspeccionar su entorno atómico.",
+        sec1Eyebrow: "01 · Relevancia Fisiológica, Bioquímica y Farmacológica",
+        sec1Title: "Por qué GAA (P10253) es el ejemplo perfecto de biología estructural traslacional",
+        sec1Lead: "Anclada al gen HGNC GAA (cromosoma 17, Ensembl ENSG00000171298, transcrito MANE Select ENST00000302262 / NM_000152, UniProtKB P10253, 952 aa), la α-glucosidasa ácida lisosomal degrada glucógeno en el lisosoma y su deficiencia causa la enfermedad de Pompe.",
+        c1Tag: "Farmacología y Chaperonas", c1Title: "Terapia enzimática y chaperonas estabilizadoras",
+        c1Text: "Además de la terapia de reemplazo enzimático (ERT), las chaperonas farmacológicas de molécula pequeña como 1-deoxynojirimycin (NOJ / duvoglustat) y miglustat (co-administrado con cipaglucosidasa alfa en ensayos clínicos fase III PROPEL) estabilizan el plegamiento de GAA a pH neutro (RE/sangre) y se liberan en el lisosoma ácido (pH ~4.8). Distinguir mutaciones de catálisis frente a defectos de plegamiento es clave para priorizar experimentos de rescate.",
+        c2Tag: "Reto Técnico Q1", c2Title: "Péptido señal, maduración proteolítica y PTMs",
+        c2Text: "GAA posee un péptido señal (1–27), un propéptido (28–69) y sufre cortes secuenciales hasta las formas lisosomales maduras de 76 kDa (123–952) y 70 kDa (204–952), además de 7 sitios de N-glicosilación (marcaje M6P para tráfico lisosomal) y 5 puentes disulfuro (tres en el dominio P-type trefoil 80–131). Sin anclaje estricto HGVS/UniProt, los errores de numeración sobre cristales PDB arruinan el análisis.",
+        c3Tag: "Cuello de Botella Clínico", c3Title: "936 VUS reales frente a 292 controles ClinVar",
+        c3Text: "Tras escanear 6,718 registros SNV en MyVariant/dbNSFP e integrar 18,088 sustituciones de AlphaMissense AFDB (fusionando 61 redundancias nucleotídicas), nuestro catálogo curado suma 2,164 variantes missense únicas: 254 P/LP (162 ≥2★), 38 B/LB (29 ≥2★) y 936 ClinVar VUS que requieren priorización estructural antes del laboratorio húmedo.",
+        sec2Eyebrow: "02 · Calibración ClinGen SVI (Sin Votación Circular)",
+        sec2Title: "Un modelo no supervisado vs. uno supervisado: por qué la calibración importa",
+        sec2Lead: "Para esta demostración ligera ejecutamos únicamente dos predictores emblemáticos de paradigmas opuestos —AlphaMissense (no supervisado estructural) y REVEL (meta-predictor supervisado)— sobre el 100 % de los controles clínicos de GAA, aplicando umbrales calibrados de probabilidad posterior ClinGen SVI (PP3/BP4).",
+        fig1Cap: "Figura 1. (A) Curvas ROC sobre los 292 controles ClinVar de GAA (N+ = 254 P/LP vs. N− = 38 B/LB; cobertura 100 %). Ambos alcanzan discriminación excelente (AUROC 0.9773 y 0.9719; en subconjunto ≥2★: 0.9732 y 0.9666), pero operan con perfiles distintos en PP3_Moderate+: AlphaMissense mantiene especificidad del 100 % (0 falsos positivos), mientras REVEL eleva la sensibilidad (79.5 %) con 94.7 % de especificidad. (B) Al estratificar las 936 VUS (Spearman ρ = 0.8251), AlphaMissense prioriza 29 VUS en PP3_Moderate+ frente a 238 en REVEL, evidenciando por qué el filtrado 3D es indispensable.",
+        thPred: "Predictor (Demostración)", thPar: "Paradigma", thCov: "Cobertura", thSens: "Sens. PP3_Mod+", thSpec: "Espec. PP3_Mod+",
+        parUnsup: "No supervisado / 3D-PLM", parSup: "Supervisado / Meta-predictor",
+        sec3Eyebrow: "03 · Biofísica Estructural en PDB 5NN5 (2.00 Å)",
+        sec3Title: "Estabilidad ≠ Función: mapeo ΔΔG antisimétrico y pH lisosomal real",
+        sec3Lead: "Sobre el cristal experimental PDB 5NN5 (2.00 Å, GAA humana en complejo con 1-deoxynojirimycin NOJ, cobertura de 1,919/2,164 variantes), evaluamos PROPKA3 entre pH lisosomal (4.8) y retículo endoplasmático (7.0) junto con estabilidad termodinámica antisimétrica (DDGun3D, convención unificada ΔΔG_folding > 0 kcal/mol = desestabilizante, error máx. = 0.000 kcal/mol).",
+        fig2Cap: "Figura 2. (A) Relación entre estabilidad ΔΔG_folding (DDGun3D) y distancia mínima a la chaperona NOJ en PDB 5NN5. Mutaciones del bolsillo catalítico (≤ 8 Å) como R600C o la VUS D404V muestran ΔΔG < 0 porque alteran la catálisis y no el plegamiento global; mutaciones distales enterradas como W746S (+4.50 kcal/mol), C103G (+3.37) y las VUS L169P (+3.53) y L328P (+3.19) inducen colapso hidrofóbico severo. (B) PROPKA3 sobre 196 cadenas laterales ionizables: los 5 residuos con cambio de protonación más cercanos a NOJ (Asp404, Asp616, Asp645, Asp406 y Glu521) cambian de carga entre pH 7.0 y 4.8, mientras el nucleófilo Asp518 (pKa 3.47) permanece aniónico.",
+        tbl10Title: "Cohorte demostrativa de 10 variantes verificadas en PDB 5NN5 (haz clic en «Ver 3D» para inspeccionarlas)",
+        thGrp: "Grupo", thDistNoj: "Dist. NOJ", thMech: "Hipótesis / Arquetipo Mecanístico", thAct: "3D", btnView3d: "Ver 3D",
+        sec4Eyebrow: "04 · Transparencia de Alcance Metodológico",
+        sec4Title: "Demostración ligera en esta página vs. Servicio Completo de Consultoría Q1/Q2",
+        sec4Lead: "Esta página muestra una ejecución intencionalmente compacta y reproducible para divulgación técnica. En proyectos contratados para publicación Q1/Q2 o priorización preclínica, desplegamos la arquitectura auditada completa:",
+        scCol1: "Capa Analítica", scCol2: "Ejecutado en esta Demo (GAA)", scCol3: "Servicio Completo de Consultoría Q1/Q2",
+        scR1: "1. Predicción ClinGen SVI", scR1d: "2 predictores de referencia (AlphaMissense + REVEL) con AUROC/PR-AUC bootstrap.", scR1f: "Batería completa calibrada (AlphaMissense, ESM1b, popEVE, REVEL, VARITY_R, BayesDel, VEST4, MutPred2) + contraste histórico y módulo de rescate de discordancias PTM.",
+        scR2: "2. Conservación Evolutiva", scR2d: "Mapeo funcional UniProtKB (sitios activos, 7 N-glicosilaciones, 5 disulfuros y dominios).", scR2f: "ConSurf Bayesiano (150 homólogos MAFFT + Rate4Site/WAG), entropía de Shannon, JSD y frecuencia alélica específica (WT% vs. MUT%) para rescatar falsos negativos y detectar reversiones ancestrales.",
+        scR3: "3. Estructura 3D y ΔΔG", scR3d: "Cristal holo PDB 5NN5 (2.00 Å) + PROPKA3 (pH 4.8 vs. 7.0) + DDGun3D antisimétrico.", scR3f: "Consenso ThermoMPNN + DDGun3D (+ FoldX opcional), reproducibilidad inter-cristal (5NN5 vs. 5NN4/8CB1/9GTW) y sensibilidad PDB vs. AlphaFold DB con QC pLDDT/PAE y MolProbity.",
+        scR4: "4. Redes, Docking y DM", scR4d: "Microambiente 3D (RSA, vecinos ≤ 5 Å, contactos polares y distancia a chaperona NOJ).", scR4f: "Red STRING v12.5 con sensibilidad sin textmining, enriquecimiento Reactome/KEGG/GO, validación de ligandos/chaperonas con Docking Vina 1.2.7 + ProLIF y paquetes de Dinámica Molecular multirréplica (estándar JCIM, ≥ 3 réplicas) para GPU/HPC.",
+        scR5: "5. Auditoría Q1 y FAIR", scR5d: "Manifiesto SHA-256 y verificación numérica texto-vs-disco.", scR5f: "Protocolo preregistrable OSF, auditoría adversaria anti-desk-rejection de 8 dimensiones, libro suplementario FAIR/DOME para Zenodo, auditoría de citas y declaración ética de IA (COPE / ICMJE 2026).",
+        ctaBannerTitle: "¿Tienes variantes VUS por priorizar o un manuscrito rumbo a revistas Q1/Q2?",
+        ctaBannerDesc: "Trabajo como consultor independiente con investigadores principales (PIs), laboratorios wet-lab, tesistas y equipos de biotech en LATAM, España y modalidad global remota. Convierte tu proteína de interés en un estudio reproducible, auditable y defendible ante revisores.",
+        ctaBtn1: "Solicitar cotización",
+        refEyebrow: "05 · Trazabilidad y Referencias Verificadas",
+        refTitle: "Fuentes primarias y bibliografía clave",
+        refNote: "Datos primarios recuperados de UniProtKB (P10253), Ensembl (ENSG00000171298 / ENST00000302262), RCSB PDB (5NN5, 5NN4, 8CB1, 9GTW), ClinVar, MyVariant/dbNSFP y AlphaFold DB, auditados mediante checksums en manifest_sha256_gaa.json.",
+        footSub: "Quimioinformática & Bioinformática Estructural", footBack: "Volver al portafolio principal"
+      },
+      en: {
+        brandSub: "Cheminformatics · Structural Bioinformatics",
+        navHome: "← Portfolio", navWhy: "Why GAA", navBench: "ClinGen SVI", navBio: "3D Biophysics", navScope: "Q1 Service", navRefs: "References", navCta: "Request quote",
+        heroEyebrow: "Public Flagship Showcase · GAA (P10253) · Pompe Disease",
+        heroTitle: "From 2,164 missense variants to auditable 3D structural hypotheses in GAA",
+        heroLead: "How a Q1/Q2 reproducible computational design combines ClinGen SVI calibration, holo crystallography with a pharmacological chaperone (PDB 5NN5 + 1-deoxynojirimycin), physiological lysosomal pH (PROPKA3), and antisymmetric ΔΔG stability to prioritize Variants of Uncertain Significance (VUS) prior to wet-lab validation.",
+        kpi1Lbl: "Unique missense variants", kpi1Sub: "936 ClinVar VUS · 254 P/LP · 38 B/LB",
+        kpi2Lbl: "AlphaMissense on ClinVar", kpi2Sub: "PR-AUC 0.9966 · 100% Specificity (PP3_Mod+)",
+        kpi3Lbl: "PROPKA3 (pH 4.8 ↔ 7.0)", kpi3Sub: "Asp404, Asp616, Asp645 & Glu521 in active site",
+        kpi4Lbl: "DDGun3D antisymmetry error", kpi4Sub: "PDB 5NN5 (2.00 Å) · SHA-256 manifest",
+        epistemicNote: "ACMG/AMP Discipline: Computational evidence (PP3/BP4) and 3D biophysical modeling never clinically classify a VUS as confirmed pathogenic. Their goal is to prioritize falsifiable mechanistic hypotheses (catalysis vs. folding) to guide wet-lab experiments and Q1/Q2 peer review.",
+        ctaTable: "Inspect 10 3D variants", ctaConsult: "Commission this design for your gene",
+        labTitle: "Interactive 3D Lab · GAA + Chaperone",
+        btnOverview: "Full view", btnSurface: "Surface", btnSpin: "Spin",
+        viewerLoading: "Loading PDB 5NN5 crystal (human acid α-glucosidase + 1-deoxynojirimycin)...",
+        labSelectLabel: "Click any variant to zoom into its 3D microenvironment (red = P/LP · amber = VUS · teal = B/LB):",
+        telVar: "Variant", telDist: "Dist. to NOJ / RSA",
+        overviewNote: "Global view of human GAA (PDB 5NN5, 2.00 Å) bound to pharmacological chaperone 1-deoxynojirimycin (NOJ, cyan) in the catalytic pocket (nucleophile Asp518 and acid/base Asp616 in magenta). Select any variant above to inspect its atomic environment.",
+        sec1Eyebrow: "01 · Physiological, Biochemical & Pharmacological Relevance",
+        sec1Title: "Why GAA (P10253) is an ideal model for translational structural biology",
+        sec1Lead: "Anchored to HGNC gene GAA (chr17, Ensembl ENSG00000171298, MANE Select ENST00000302262 / NM_000152, UniProtKB P10253, 952 aa), lysosomal acid α-glucosidase hydrolyzes glycogen in acidic lysosomes; its deficiency causes Pompe disease.",
+        c1Tag: "Pharmacology & Chaperones", c1Title: "Enzyme replacement & thermodynamic chaperones",
+        c1Text: "Alongside enzyme replacement therapy (ERT), small-molecule pharmacological chaperones such as 1-deoxynojirimycin (NOJ / duvoglustat) and miglustat (co-administered with cipaglucosidase alfa in the Phase 3 PROPEL trial) stabilize folded GAA at neutral pH (ER/blood) and release in the acidic lysosome (pH ~4.8). Separating catalytic defects from folding defects directly informs rescue experiments.",
+        c2Tag: "Q1 Technical Challenge", c2Title: "Signal peptide, proteolytic maturation & PTMs",
+        c2Text: "GAA carries a signal peptide (1–27), propeptide (28–69), and undergoes sequential cleavage into mature 76 kDa (123–952) and 70 kDa (204–952) lysosomal forms, plus 7 N-glycosylation sites (M6P lysosomal trafficking) and 5 disulfide bonds (three in the P-type trefoil domain 80–131). Without strict HGVS/UniProt anchoring, crystal numbering shifts corrupt structural mapping.",
+        c3Tag: "Clinical Bottleneck", c3Title: "936 real VUS against 292 ClinVar controls",
+        c3Text: "After scanning 6,718 SNV records in MyVariant/dbNSFP and integrating 18,088 AlphaMissense AFDB substitutions (merging 61 redundant nucleotide changes), our curated catalog yields 2,164 unique missense variants: 254 P/LP (162 ≥2★), 38 B/LB (29 ≥2★), and 936 ClinVar VUS needing rational structural prioritization.",
+        sec2Eyebrow: "02 · ClinGen SVI Calibration (Zero Circular Voting)",
+        sec2Title: "Unsupervised vs. supervised paradigms: why calibration matters",
+        sec2Lead: "For this lean public showcase we ran only two emblematic predictors from contrasting paradigms—AlphaMissense (unsupervised 3D-PLM) and REVEL (supervised meta-predictor)—across 100% of GAA ClinVar controls using posterior-probability ClinGen SVI (PP3/BP4) thresholds.",
+        fig1Cap: "Figure 1. (A) ROC curves across all 292 GAA ClinVar controls (N+ = 254 P/LP vs. N− = 38 B/LB; 100% coverage). Both achieve high discrimination (AUROC 0.9773 & 0.9719; ≥2★ subset: 0.9732 & 0.9666), yet behave differently at PP3_Moderate+: AlphaMissense holds 100% specificity (0 false positives), while REVEL boosts sensitivity (79.5%) at 94.7% specificity. (B) Stratifying the 936 VUS (Spearman ρ = 0.8251) yields 29 PP3_Moderate+ VUS in AlphaMissense vs. 238 in REVEL, demonstrating why 3D biophysical triage is essential.",
+        thPred: "Predictor (Showcase)", thPar: "Paradigm", thCov: "Coverage", thSens: "Sens. PP3_Mod+", thSpec: "Spec. PP3_Mod+",
+        parUnsup: "Unsupervised / 3D-PLM", parSup: "Supervised / Meta-predictor",
+        sec3Eyebrow: "03 · 3D Structural Biophysics on PDB 5NN5 (2.00 Å)",
+        sec3Title: "Stability ≠ Function: antisymmetric ΔΔG mapping and physiological pH",
+        sec3Lead: "Using experimental crystal PDB 5NN5 (2.00 Å, human GAA bound to 1-deoxynojirimycin NOJ, covering 1,919/2,164 variants), we ran PROPKA3 comparing lysosomal pH (4.8) vs. ER neutral pH (7.0) together with exact antisymmetric thermodynamic stability (DDGun3D, unified convention ΔΔG_folding > 0 kcal/mol = destabilizing, max antisymmetry error = 0.000 kcal/mol).",
+        fig2Cap: "Figure 2. (A) Antisymmetric ΔΔG_folding (DDGun3D) vs. minimum heavy-atom distance to chaperone NOJ in PDB 5NN5. Catalytic-pocket substitutions (≤ 8 Å) such as R600C or VUS D404V show ΔΔG < 0 because they disrupt catalysis rather than global folding; buried distal mutations such as W746S (+4.50 kcal/mol), C103G (+3.37), and VUS L169P (+3.53) and L328P (+3.19) drive severe core collapse. (B) PROPKA3 across 196 ionizable side chains: the 5 pH-switching residues closest to NOJ (Asp404, Asp616, Asp645, Asp406, Glu521) flip protonation state between pH 7.0 and 4.8, while nucleophile Asp518 (pKa 3.47) stays anionic for acid catalysis.",
+        tbl10Title: "Showcase cohort of 10 verified variants in PDB 5NN5 (click «View 3D» to zoom)",
+        thGrp: "Group", thDistNoj: "Dist. NOJ", thMech: "Mechanistic Hypothesis / Archetype", thAct: "3D", btnView3d: "View 3D",
+        sec4Eyebrow: "04 · Transparent Scope Comparison",
+        sec4Title: "Lean Public Showcase vs. Full Q1/Q2 Independent Consulting Service",
+        sec4Lead: "This page intentionally runs a fast, lean core for scientific outreach. For commissioned Q1/Q2 publication or preclinical prioritization projects, we deploy the complete audited architecture:",
+        scCol1: "Analytical Layer", scCol2: "Executed in this Showcase (GAA)", scCol3: "Full Q1/Q2 Consulting Service",
+        scR1: "1. ClinGen SVI Pathogenicity", scR1d: "2 benchmark predictors (AlphaMissense + REVEL) with bootstrap AUROC/PR-AUC.", scR1f: "Full calibrated suite (AlphaMissense, ESM1b, popEVE, REVEL, VARITY_R, BayesDel, VEST4, MutPred2) + legacy contrast and PTM discordance rescue module.",
+        scR2: "2. Evolutionary Conservation", scR2d: "UniProtKB functional mapping (active sites, 7 N-glycosylations, 5 disulfides, domains).", scR2f: "Bayesian ConSurf (150 MAFFT homologs + Rate4Site/WAG), Shannon entropy, JSD, and allele-specific MSA frequencies (WT% vs. MUT%) to rescue false negatives and spot ancestral reversions.",
+        scR3: "3. 3D Structure & ΔΔG", scR3d: "Holo crystal PDB 5NN5 (2.00 Å) + PROPKA3 (pH 4.8 vs. 7.0) + antisymmetric DDGun3D.", scR3f: "ThermoMPNN + DDGun3D consensus (+ optional FoldX), inter-crystal reproducibility (5NN5 vs. 5NN4/8CB1/9GTW), and PDB vs. AlphaFold DB sensitivity with pLDDT/PAE & MolProbity QC.",
+        scR4: "4. Networks, Docking & MD", scR4d: "3D microenvironment (RSA, ≤ 5 Å neighbors, polar contacts, distance to NOJ chaperone).", scR4f: "STRING v12.5 sensitivity without textmining, Reactome/KEGG/GO enrichment, chaperone/ligand Docking Vina 1.2.7 + ProLIF, and JCIM-compliant multi-replica MD packages (≥ 3 replicas) ready for GPU/HPC.",
+        scR5: "5. Q1 Audit & FAIR", scR5d: "SHA-256 manifest and automated text-vs-disk verification.", scR5f: "Preregistrable OSF protocol, 8-dimension adversarial anti-desk-rejection audit, FAIR/DOME Zenodo workbook, full citation audit, and COPE/ICMJE 2026 AI transparency statement.",
+        ctaBannerTitle: "Have VUS candidates to prioritize or a manuscript targeting Q1/Q2 journals?",
+        ctaBannerDesc: "I work as an independent scientific consultant supporting PIs, wet-lab groups, PhD researchers, and biotech teams across LATAM, Spain, and globally. Turn your target protein into a reproducible, auditable study built to withstand peer review.",
+        ctaBtn1: "Request project quote",
+        refEyebrow: "05 · Traceability & Verified References",
+        refTitle: "Primary data sources and key literature",
+        refNote: "Primary records retrieved directly from UniProtKB (P10253), Ensembl (ENSG00000171298 / ENST00000302262), RCSB PDB (5NN5, 5NN4, 8CB1, 9GTW), ClinVar, MyVariant/dbNSFP, and AlphaFold DB, checksummed in manifest_sha256_gaa.json.",
+        footSub: "Cheminformatics & Structural Bioinformatics", footBack: "Back to main portfolio"
+      }
+    };
+
+    const state = {
+      lang: localStorage.getItem('ah_portfolio_lang') || 'es',
+      activeKey: null,
+      viewer: null,
+      pdbLoaded: false,
+      showSurface: false,
+      isSpinning: false,
+      surfObj: null
+    };
+
+    const $ = (s) => document.querySelector(s);
+    const $$ = (s) => Array.from(document.querySelectorAll(s));
+    const t = (k) => (I18N[state.lang] && I18N[state.lang][k]) || I18N.es[k] || k;
+
+    function colorForClass(cls) {
+      if (cls === 'plp') return '#ef4444';
+      if (cls === 'vus') return '#f59e0b';
+      return '#14b8a6';
+    }
+
+    function renderPills() {
+      const box = $('#variant-pills');
+      box.innerHTML = VARIANTS.map(v => `
+        <button type="button" class="var-pill pill-${v.cls} ${state.activeKey === v.key ? 'active' : ''}" data-vkey="${v.key}">
+          ${v.key}
+        </button>
+      `).join('');
+      box.querySelectorAll('.var-pill').forEach(btn => {
+        btn.addEventListener('click', () => focusVariant(btn.dataset.vkey));
+      });
+    }
+
+    function renderTable() {
+      const tb = $('#variants-tbody');
+      const isEs = state.lang === 'es';
+      tb.innerHTML = VARIANTS.map(v => {
+        const sign = v.ddg > 0 ? '+' : '';
+        const ddgColor = v.ddg >= 2.0 ? '#b91c1c' : (v.ddg >= 1.0 ? '#d97706' : '#0f172a');
+        return `
+          <tr>
+            <td>
+              <strong>${v.hgvsp}</strong><br>
+              <span class="mono" style="font-size:0.71rem;color:var(--muted);">${v.coord}</span>
+            </td>
+            <td><span class="badge-cls cls-${v.cls}">${isEs ? v.grpEs : v.grpEn}</span></td>
+            <td class="mono">${v.am.toFixed(3)} / ${v.revel.toFixed(3)}</td>
+            <td class="mono" style="font-weight:700;color:${ddgColor};" title="DDGun3D raw = ${v.raw} kcal/mol">${sign}${v.ddg.toFixed(2)} kcal/mol</td>
+            <td class="mono">${v.dist.toFixed(2)} Å</td>
+            <td class="mono">${v.rsa.toFixed(1)} %</td>
+            <td style="font-size:0.80rem;color:var(--ink-secondary);max-width:340px;">${isEs ? v.mechEs : v.mechEn}</td>
+            <td><button type="button" class="focus-3d-btn" data-jump="${v.key}">${t('btnView3d')}</button></td>
+          </tr>
+        `;
+      }).join('');
+      tb.querySelectorAll('.focus-3d-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          focusVariant(btn.dataset.jump);
+          $('#visor3d').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      });
+    }
+
+    function updateTelemetry() {
+      const isEs = state.lang === 'es';
+      if (!state.activeKey) {
+        $('#tel-var').textContent = '5NN5 + NOJ';
+        $('#tel-scores').textContent = 'AUROC 0.9773';
+        $('#tel-ddg').textContent = 'Antisim. 0.000';
+        $('#tel-dist').textContent = isEs ? 'Sitio activo' : 'Active site';
+        $('#tel-note').textContent = t('overviewNote');
+        return;
+      }
+      const v = VARIANTS.find(x => x.key === state.activeKey);
+      if (!v) return;
+      const sign = v.ddg > 0 ? '+' : '';
+      $('#tel-var').textContent = `${v.key} (${v.coord.split(':')[1]})`;
+      $('#tel-scores').textContent = `${v.am.toFixed(3)} / ${v.revel.toFixed(3)}`;
+      $('#tel-ddg').textContent = `${sign}${v.ddg.toFixed(2)} kcal/mol`;
+      $('#tel-dist').textContent = `${v.dist.toFixed(2)} Å · ${v.rsa.toFixed(1)}%`;
+      $('#tel-note').textContent = isEs ? v.mechEs : v.mechEn;
+    }
+
+    function applyTranslations() {
+      document.documentElement.lang = state.lang;
+      localStorage.setItem('ah_portfolio_lang', state.lang);
+      $$('[data-i18n]').forEach(el => {
+        const val = t(el.getAttribute('data-i18n'));
+        if (typeof val === 'string') el.textContent = val;
+      });
+      $$('.lang-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.lang === state.lang));
+      $('#img-fig1').src = `assets/img/gaa_fig1_clingen_benchmark_${state.lang}.png`;
+      $('#img-fig2').src = `assets/img/gaa_fig2_3d_biophysics_${state.lang}.png`;
+      renderPills();
+      renderTable();
+      updateTelemetry();
+    }
+
+    function styleBaseStructure() {
+      const v = state.viewer;
+      if (!v || !state.pdbLoaded) return;
+      v.removeAllLabels();
+      v.setStyle({}, {});
+      v.setStyle({ chain: 'A', hetflag: false }, { cartoon: { color: '#64748b', opacity: 0.88 } });
+      // Catalytic nucleophile & acid/base
+      v.setStyle({ chain: 'A', resi: [518, 616], hetflag: false }, {
+        cartoon: { color: '#64748b', opacity: 0.88 },
+        stick: { colorscheme: 'magentaCarbon', radius: 0.22 }
+      });
+      // Pharmacological chaperone NOJ
+      v.setStyle({ resn: 'NOJ' }, {
+        stick: { colorscheme: 'cyanCarbon', radius: 0.28 },
+        sphere: { colorscheme: 'cyanCarbon', scale: 0.28 }
+      });
+      // Mark all 10 showcase residues as subtle spheres in overview
+      VARIANTS.forEach(item => {
+        v.addStyle({ chain: 'A', resi: item.pos, atom: 'CA' }, {
+          sphere: { color: colorForClass(item.cls), radius: 1.05 }
+        });
+      });
+      v.addLabel('NOJ (Chaperone)', {
+        position: { resn: 'NOJ' }, backgroundColor: 'rgba(15, 118, 110, 0.85)',
+        fontColor: '#ffffff', fontSize: 11, borderRadius: 4
+      });
+    }
+
+    function showOverview() {
+      state.activeKey = null;
+      renderPills();
+      updateTelemetry();
+      if (!state.viewer || !state.pdbLoaded) return;
+      styleBaseStructure();
+      state.viewer.zoomTo({ chain: 'A', hetflag: false }, 450);
+      state.viewer.render();
+    }
+
+    function focusVariant(vkey) {
+      const item = VARIANTS.find(x => x.key === vkey);
+      if (!item) return;
+      state.activeKey = vkey;
+      renderPills();
+      updateTelemetry();
+      if (!state.viewer || !state.pdbLoaded) return;
+
+      const v = state.viewer;
+      styleBaseStructure();
+      const col = colorForClass(item.cls);
+
+      // Show local 5A shell as thin sticks
+      v.addStyle(
+        { chain: 'A', hetflag: false, byres: true, within: { distance: 5.0, sel: { chain: 'A', resi: item.pos } } },
+        { stick: { colorscheme: 'whiteCarbon', radius: 0.13, opacity: 0.78 } }
+      );
+      // Highlight target residue boldly
+      v.setStyle({ chain: 'A', resi: item.pos, hetflag: false }, {
+        cartoon: { color: col },
+        stick: { color: col, radius: 0.30 },
+        sphere: { color: col, scale: 0.26 }
+      });
+      v.addLabel(`${item.hgvsp} (${item.ddg > 0 ? '+' : ''}${item.ddg.toFixed(2)} kcal/mol)`, {
+        position: { chain: 'A', resi: item.pos, atom: 'CA' },
+        backgroundColor: col, fontColor: '#ffffff', fontSize: 12, borderRadius: 5
+      });
+
+      const zoomSel = item.dist <= 10.0
+        ? { or: [{ chain: 'A', resi: item.pos }, { resn: 'NOJ' }] }
+        : { chain: 'A', resi: item.pos };
+      v.zoomTo(zoomSel, 550);
+      v.render();
+    }
+
+    async function init3DViewer() {
+      const stage = $('#mol3d-viewer');
+      const loader = $('#viewer-loading');
+      if (typeof window.$3Dmol === 'undefined') {
+        loader.innerHTML = '<span>3Dmol.js requires internet access to initialize.</span>';
+        return;
+      }
+      state.viewer = window.$3Dmol.createViewer(stage, { backgroundColor: '#0b1220', antialias: true });
+
+      let pdbText = null;
+      for (const url of ['assets/pdb/5NN5.pdb', 'https://files.rcsb.org/download/5NN5.pdb']) {
+        try {
+          const resp = await fetch(url);
+          if (resp.ok) {
+            pdbText = await resp.text();
+            break;
+          }
+        } catch (e) { /* try fallback */ }
+      }
+
+      if (!pdbText) {
+        loader.innerHTML = '<span>No se pudo cargar PDB 5NN5 (abre mediante servidor HTTP o GitHub Pages).</span>';
+        return;
+      }
+
+      state.viewer.addModel(pdbText, 'pdb');
+      state.pdbLoaded = true;
+      loader.classList.add('hidden');
+      showOverview();
+      window.addEventListener('resize', () => {
+        if (state.viewer) { state.viewer.resize(); state.viewer.render(); }
+      });
+    }
+
+    // Event wiring
+    $$('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.lang = btn.dataset.lang;
+        applyTranslations();
+      });
+    });
+
+    $('#btnOverview').addEventListener('click', showOverview);
+    $('#btnSurface').addEventListener('click', () => {
+      if (!state.viewer || !state.pdbLoaded) return;
+      state.showSurface = !state.showSurface;
+      $('#btnSurface').classList.toggle('active', state.showSurface);
+      if (state.showSurface) {
+        state.surfObj = state.viewer.addSurface(window.$3Dmol.SurfaceType.VDW, { opacity: 0.24, color: '#94a3b8' }, { chain: 'A', hetflag: false });
+      } else {
+        state.viewer.removeAllSurfaces();
+        state.surfObj = null;
+      }
+      state.viewer.render();
+    });
+    $('#btnSpin').addEventListener('click', () => {
+      if (!state.viewer || !state.pdbLoaded) return;
+      state.isSpinning = !state.isSpinning;
+      $('#btnSpin').classList.toggle('active', state.isSpinning);
+      state.viewer.spin(state.isSpinning ? 'y' : false);
+    });
+
+    // Lightbox for figures
+    $$('img[data-zoom]').forEach(img => {
+      img.addEventListener('click', () => {
+        $('#lbImg').src = img.src;
+        $('#lbImg').alt = img.alt;
+        $('#lightbox').classList.add('open');
+      });
+    });
+    $('#lbClose').addEventListener('click', () => $('#lightbox').classList.remove('open'));
+    $('#lightbox').addEventListener('click', (e) => { if (e.target.id === 'lightbox') $('#lightbox').classList.remove('open'); });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      applyTranslations();
+    });
+    window.addEventListener('load', () => {
+      init3DViewer();
+    });
+  </script>
+</body>
+</html>
