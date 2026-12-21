@@ -201,6 +201,7 @@ export const I18N = {
   es: {
     brandSub: 'Quimioinformática · Bioinformática Estructural',
     navProject: 'Proyecto Destacado',
+    navGaa: 'Caso GAA (3D)',
     navServices: 'Servicios',
     navCourses: 'Cursos',
     navOutreach: 'Divulgación',
@@ -211,6 +212,7 @@ export const I18N = {
     heroRole: 'Quimioinformática, Descubrimiento de Fármacos in silico y Predicción Estructural de Mutaciones',
     heroLead: 'Ayudo a investigadores, grupos académicos y tesistas a generar estudios computacionales reproducibles listos para publicación (Docking, ADMET, Machine Learning y análisis estructural de proteínas), además de impartir formación práctica en herramientas bioinformáticas.',
     ctaQuote: 'Solicitar cotización de estudio',
+    ctaGaa: 'Caso 3D: GAA (Pompe) →',
     ctaCourses: 'Explorar cursos aplicados',
     metric1Val: '4 Sitios',
     metric1Lbl: 'Alostéricos NS5-RdRp',
@@ -262,6 +264,14 @@ export const I18N = {
     thRules: 'Reglas L/P/G/GT',
     tableNote: 'Controles nativos cristalográficos: 68E en 5I3Q (-9.85 kcal/mol), V0M en 6XD0 (-11.09 kcal/mol) y V0J en 6XD1 (-12.98 kcal/mol). Reglas = violaciones Lipinski / Pfizer / GSK / Golden Triangle. HLM < 0.50 indica estabilidad microsomal favorable.',
     zoomLabel: 'Ampliar figura',
+
+    gaaBadge1: 'Caso Interactivo 3D · Estándar Q1/Q2',
+    gaaBadge2: 'Enfermedad de Pompe · Chaperonas Farmacológicas',
+    gaaTitle: 'Priorización Estructural de 2,164 Variantes Missense en α-Glucosidasa Ácida Lisosomal (GAA)',
+    gaaSummary: 'Caso demostrativo público con trazabilidad SHA-256: calibración ClinGen SVI sin votación circular (AlphaMissense AUROC 0.9773 / PR-AUC 0.9966 vs. REVEL 0.9719 sobre 254 P/LP y 38 B/LB; 936 ClinVar VUS), auditoría de pH lisosomal PROPKA3 (22 cambios pH 4.8↔7.0), estabilidad ΔΔG antisimétrica (DDGun3D, error 0.000 kcal/mol) y visor interactivo 3Dmol.js en complejo con 1-deoxynojirimycin (NOJ).',
+    gaaBtnOpen: 'Explorar caso interactivo 3D (GAA) →',
+    gaaBtnPdf: 'Descargar Dossier de Consultoría (PDF)',
+    srv3Demo: 'Ver caso 3D (GAA) →',
 
     servicesKicker: 'Servicios de Investigación Computacional',
     servicesTitle: 'Análisis in silico de alto rigor para artículos originales y tesis',
@@ -362,6 +372,7 @@ export const I18N = {
   en: {
     brandSub: 'Cheminformatics · Structural Bioinformatics',
     navProject: 'Featured Project',
+    navGaa: 'GAA 3D Case',
     navServices: 'Services',
     navCourses: 'Courses',
     navOutreach: 'Outreach',
@@ -372,6 +383,7 @@ export const I18N = {
     heroRole: 'Cheminformatics, In Silico Drug Discovery & Structural Variant Effect Prediction',
     heroLead: 'I partner with researchers, academic labs, and biotech teams to deliver reproducible, publication-ready computational studies (Molecular Docking, ADMET, Machine Learning, and protein mutation analysis), alongside hands-on bioinformatics training.',
     ctaQuote: 'Request a research quote',
+    ctaGaa: '3D Case: GAA (Pompe) →',
     ctaCourses: 'Explore applied courses',
     metric1Val: '4 Sites',
     metric1Lbl: 'NS5-RdRp Allosteric',
@@ -423,6 +435,14 @@ export const I18N = {
     thRules: 'L/P/G/GT Rules',
     tableNote: 'Native crystal controls: 68E in 5I3Q (-9.85 kcal/mol), V0M in 6XD0 (-11.09 kcal/mol), and V0J in 6XD1 (-12.98 kcal/mol). Rules = violations across Lipinski / Pfizer / GSK / Golden Triangle. HLM < 0.50 denotes favorable microsomal stability.',
     zoomLabel: 'Expand figure',
+
+    gaaBadge1: 'Interactive 3D Case · Q1/Q2 Standard',
+    gaaBadge2: 'Pompe Disease · Pharmacological Chaperones',
+    gaaTitle: 'Structural Prioritization of 2,164 Missense Variants in Lysosomal Acid α-Glucosidase (GAA)',
+    gaaSummary: 'Public SHA-256 traceable showcase: ClinGen SVI calibration without circular voting (AlphaMissense AUROC 0.9773 / PR-AUC 0.9966 vs. REVEL 0.9719 across 254 P/LP & 38 B/LB; 936 ClinVar VUS), PROPKA3 lysosomal pH audit (22 flips pH 4.8↔7.0), antisymmetric DDGun3D ΔΔG (0.000 kcal/mol error), and live 3Dmol.js viewer bound to 1-deoxynojirimycin (NOJ).',
+    gaaBtnOpen: 'Explore interactive 3D case (GAA) →',
+    gaaBtnPdf: 'Download Consulting Dossier (PDF)',
+    srv3Demo: 'View GAA 3D case →',
 
     servicesKicker: 'Computational Research Services',
     servicesTitle: 'Rigorous in silico studies for original manuscripts and theses',

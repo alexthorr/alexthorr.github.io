@@ -38,6 +38,7 @@
 
       <nav id="nav-links" class="nav-links" aria-label="Navegación principal">
         <a href="#proyecto" data-i18n="navProject">Proyecto Destacado</a>
+        <a href="gaa-pompe.html" data-i18n="navGaa">Caso GAA (3D)</a>
         <a href="#servicios" data-i18n="navServices">Servicios</a>
         <a href="#cursos" data-i18n="navCourses">Cursos</a>
         <a href="#divulgacion" data-i18n="navOutreach">Divulgación</a>
@@ -81,6 +82,7 @@
 
           <div class="hero-cta">
             <a href="#contacto" class="btn btn-primary" data-prefill="research" data-i18n="ctaQuote">Solicitar cotización de estudio</a>
+            <a href="gaa-pompe.html" class="btn btn-secondary" data-i18n="ctaGaa">Caso 3D: GAA (Pompe) →</a>
             <a href="#cursos" class="btn btn-secondary" data-i18n="ctaCourses">Explorar cursos aplicados</a>
           </div>
 
@@ -267,6 +269,29 @@
 
         <!-- Publication Figures Gallery (ES/EN reactive) -->
         <div id="figures-gallery" class="gallery-grid"></div>
+
+        <!-- Featured Case Study #2: GAA (Pompe Disease) — Variant Impact Q1 -->
+        <div id="caso-gaa" class="case-banner" style="margin-top: 36px; border-top: 3px solid var(--teal);">
+          <div class="case-top">
+            <div>
+              <div class="case-badges">
+                <span class="badge badge-teal" data-i18n="gaaBadge1">Caso Interactivo 3D · Estándar Q1/Q2</span>
+                <span class="badge badge-purple" data-i18n="gaaBadge2">Enfermedad de Pompe · Chaperonas Farmacológicas</span>
+                <span class="badge badge-blue mono">UniProt: P10253 · PDB: 5NN5 (2.00 Å)</span>
+              </div>
+              <h3 data-i18n="gaaTitle">
+                Priorización Estructural de 2,164 Variantes Missense en α-Glucosidasa Ácida Lisosomal (GAA)
+              </h3>
+              <p class="case-summary" data-i18n="gaaSummary">
+                Caso demostrativo público con trazabilidad SHA-256: calibración ClinGen SVI sin votación circular (AlphaMissense AUROC 0.9773 / PR-AUC 0.9966 vs. REVEL 0.9719 sobre 254 P/LP y 38 B/LB; 936 ClinVar VUS), auditoría de pH lisosomal PROPKA3 (22 cambios pH 4.8↔7.0), estabilidad ΔΔG antisimétrica (DDGun3D, error 0.000 kcal/mol) y visor interactivo 3Dmol.js en complejo con 1-deoxynojirimycin (NOJ).
+              </p>
+              <div class="hero-cta" style="margin-top: 16px;">
+                <a href="gaa-pompe.html" class="btn btn-primary btn-sm" data-i18n="gaaBtnOpen">Explorar caso interactivo 3D (GAA) →</a>
+                <a href="assets/pdf/dossier_consultoria_variantes_q1.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" data-i18n="gaaBtnPdf">Descargar Dossier de Consultoría (PDF)</a>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -309,7 +334,10 @@
             <h3 data-i18n="srv3Title">Efecto de Mutaciones, Modelado y Conservación</h3>
             <p data-i18n="srv3Desc">Predicción del impacto estructural y funcional de variantes genéticas o polimorfismos en proteínas de interés clínico o viral.</p>
             <ul class="check-list" data-i18n-list="srv3Items"></ul>
-            <a href="#contacto" class="btn btn-secondary btn-sm" data-prefill="research" data-topic="Predicción de Mutaciones y Modelado Estructural" data-i18n="srvCta">Cotizar este servicio</a>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <a href="#contacto" class="btn btn-secondary btn-sm" data-prefill="research" data-topic="Predicción de Mutaciones y Modelado Estructural" data-i18n="srvCta">Cotizar este servicio</a>
+              <a href="gaa-pompe.html" class="btn btn-primary btn-sm" data-i18n="srv3Demo">Ver caso 3D (GAA) →</a>
+            </div>
           </article>
         </div>
 
