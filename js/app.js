@@ -46,7 +46,7 @@ function applyTranslations() {
   });
 
   // Service bullet lists
-  ['srv1Items', 'srv2Items', 'srv3Items'].forEach((listKey) => {
+  ['srv1Items', 'srv2Items', 'srv3Items', 'srv4Items'].forEach((listKey) => {
     const ul = $(`[data-i18n-list="${listKey}"]`);
     if (!ul) return;
     const items = t(listKey);

@@ -39,6 +39,7 @@
       <nav id="nav-links" class="nav-links" aria-label="Navegación principal">
         <a href="#proyecto" data-i18n="navProject">Proyecto Destacado</a>
         <a href="gaa-pompe.html" data-i18n="navGaa">Caso GAA (3D)</a>
+        <a href="galphimia-network.html" data-i18n="navGalph">Caso Red (G. glauca)</a>
         <a href="#servicios" data-i18n="navServices">Servicios</a>
         <a href="#cursos" data-i18n="navCourses">Cursos</a>
         <a href="#divulgacion" data-i18n="navOutreach">Divulgación</a>
@@ -83,6 +84,7 @@
           <div class="hero-cta">
             <a href="#contacto" class="btn btn-primary" data-prefill="research" data-i18n="ctaQuote">Solicitar cotización de estudio</a>
             <a href="gaa-pompe.html" class="btn btn-secondary" data-i18n="ctaGaa">Caso 3D: GAA (Pompe) →</a>
+            <a href="galphimia-network.html" class="btn btn-secondary" data-i18n="ctaGalph">Caso Red: G. glauca →</a>
             <a href="#cursos" class="btn btn-secondary" data-i18n="ctaCourses">Explorar cursos aplicados</a>
           </div>
 
@@ -292,6 +294,28 @@
             </div>
           </div>
         </div>
+        <!-- Featured Case Study #3: Galphimia glauca — Network Pharmacology Q1 & Validated Structural Falsification -->
+        <div id="caso-galphimia" class="case-banner" style="margin-top: 28px; border-top: 3px solid var(--amber);">
+          <div class="case-top">
+            <div>
+              <div class="case-badges">
+                <span class="badge badge-teal" data-i18n="galphBadge1">Red Interactiva + 3D · Estándar Q1/Q2</span>
+                <span class="badge badge-amber" data-i18n="galphBadge2">Farmacología de Redes · Productos Naturales</span>
+                <span class="badge badge-blue mono">ChEMBL 37 · STRING v12.0 · PDB 7PRX (0.209 Å)</span>
+              </div>
+              <h3 data-i18n="galphTitle">
+                Auditoría Q1 de Farmacología de Redes y Falsificación Estructural en Galphimia glauca (Ansiedad / NR3C1)
+              </h3>
+              <p class="case-summary" data-i18n="galphSummary">
+                Caso demostrativo con grafo interactivo Cytoscape.js y bolsillo 3Dmol.js: curación de 34 fitoquímicos (24 PubChem+RDKit; 9/9 galphiminas 0 PAINS), demostración empírica de asimetría ChEMBL 37 (0 vs. 85 dianas en quercetina) y Flavonoid Centrality (PIK3R1 hub #1 sin textmining), sensibilidad STRING (-78.3 % aristas sin textmining), ORA a nivel génico (hsa04080, GO:0007610) y validación/falsificación rígida en NR3C1 wild-type (7PRX, redocking 0.209 Å) + ProLIF 2.2.3.
+              </p>
+              <div class="hero-cta" style="margin-top: 16px;">
+                <a href="galphimia-network.html" class="btn btn-primary btn-sm" data-i18n="galphBtnOpen">Explorar red interactiva y Docking 3D (G. glauca) →</a>
+                <a href="https://github.com/alexthorr/galphimia-network-pharmacology-q1" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" data-i18n="galphBtnRepo">Ver repositorio reproducible (GitHub) ↗</a>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -306,7 +330,7 @@
           </p>
         </div>
 
-        <div class="cards-3">
+        <div class="cards-4">
           <article class="service-card">
             <div class="card-icon" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 7l10 5 10-5-10-5z"></path><path d="m2 17 10 5 10-5"></path><path d="m2 12 10 5 10-5"></path></svg>
@@ -337,6 +361,19 @@
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
               <a href="#contacto" class="btn btn-secondary btn-sm" data-prefill="research" data-topic="Predicción de Mutaciones y Modelado Estructural" data-i18n="srvCta">Cotizar este servicio</a>
               <a href="gaa-pompe.html" class="btn btn-primary btn-sm" data-i18n="srv3Demo">Ver caso 3D (GAA) →</a>
+            </div>
+          </article>
+
+          <article class="service-card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="2.5"></circle><circle cx="18" cy="6" r="2.5"></circle><circle cx="12" cy="18" r="2.5"></circle><path d="M8.2 7.2 15.8 7.2M7.3 8.2 10.9 15.8M16.7 8.2 13.1 15.8"></path></svg>
+            </div>
+            <h3 data-i18n="srv4Title">Farmacología de Redes y Etnofarmacología Q1</h3>
+            <p data-i18n="srv4Desc">Diseño reproducible anti-desk-rejection para productos naturales, extractos y polifarmacología con validación estructural.</p>
+            <ul class="check-list" data-i18n-list="srv4Items"></ul>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <a href="#contacto" class="btn btn-secondary btn-sm" data-prefill="research" data-topic="Farmacología de Redes Q1 y Validación Estructural" data-i18n="srvCta">Cotizar este servicio</a>
+              <a href="galphimia-network.html" class="btn btn-primary btn-sm" data-i18n="srv4Demo">Ver caso Red (G. glauca) →</a>
             </div>
           </article>
         </div>

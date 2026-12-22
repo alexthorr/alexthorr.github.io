@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caso Galphimia glauca | PhD Alejandro Hernández Herrera — Farmacología de Redes Q1</title>
+  <meta name="description" content="Caso demostrativo reproducible de Farmacología de Redes Q1 y validación estructural en Galphimia glauca Cav.: curación RDKit (34 compuestos), asimetría ChEMBL 37, sensibilidad STRING v12.0 sin textmining, ORA a nivel génico, y falsificación biofísica validada en NR3C1 (PDB 7PRX, redocking 0.209 Å) + ProLIF 2.2.3." />
+  <meta property="og:title" content="Caso Galphimia glauca (Farmacología de Redes Q1 & CADD) — PhD Alejandro Hernández Herrera" />
+  <meta property="og:description" content="Auditoría anti-sesgo reproducible en productos naturales: sesgo Flavonoid Centrality, pérdida de -78.3% de aristas sin textmining, ORA a nivel génico y validación/falsificación 3D en NR3C1 wild-type (7PRX)." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://alexthorr.github.io/galphimia-network.html" />
+  <meta property="og:image" content="https://alexthorr.github.io/assets/img/galphimia_fig2_network_sensitivity_es.png" />
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f766e'/%3E%3Cpolygon points='32,12 49,22 49,42 32,52 15,42 15,22' fill='none' stroke='%23ffffff' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%235eead4'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/cytoscape@3.30.0/dist/cytoscape.min.js" defer></script>
+  <script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
+
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-alt: #f0f4f8;
+      --ink: #0f172a;
+      --ink-secondary: #334155;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --teal: #0f766e;
+      --teal-dark: #0b5c56;
+      --teal-light: #14b8a6;
+      --teal-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --blue: #0369a1;
+      --blue-soft: #f0f9ff;
+      --purple: #7e22ce;
+      --purple-soft: #faf5ff;
+      --red: #b91c1c;
+      --red-soft: #fef2f2;
+      --lab-bg: #0b1220;
+      --lab-panel: #111c30;
+      --lab-border: rgba(148, 163, 184, 0.22);
+      --lab-ink: #f8fafc;
+      --lab-muted: #94a3b8;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px -6px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 20px 44px -12px rgba(15, 23, 42, 0.16);
+      --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --container: 1200px;
+      --nav-h: 72px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 18px); }
+    body {
+      margin: 0; font-family: var(--font-sans); color: var(--ink); background: var(--bg);
+      line-height: 1.62; -webkit-font-smoothing: antialiased;
+    }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+    .mono { font-family: var(--font-mono); }
+    .container { width: 100%; max-width: var(--container); margin: 0 auto; padding: 0 24px; }
+
+    /* Navbar */
+    .navbar {
+      position: sticky; top: 0; z-index: 100; height: var(--nav-h);
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; font-family: var(--font-display); font-weight: 700; font-size: 0.96rem; color: var(--ink); }
+    .brand-mark {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--teal), #0b5c56);
+      color: #fff; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .brand-sub { display: block; font-family: var(--font-sans); font-size: 0.72rem; font-weight: 500; color: var(--muted); }
+    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 0.85rem; font-weight: 500; color: var(--ink-secondary); }
+    .nav-links a:hover { color: var(--teal); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .lang-toggle { display: inline-flex; padding: 3px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 999px; }
+    .lang-btn { border: none; background: transparent; padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; color: var(--muted); transition: all 0.16s; }
+    .lang-btn.active { background: var(--teal); color: #fff; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: 10px; font-size: 0.88rem; font-weight: 600;
+      border: 1px solid transparent; transition: all 0.18s;
+    }
+    .btn-sm { padding: 7px 14px; font-size: 0.82rem; }
+    .btn-primary { background: var(--teal); color: #fff; box-shadow: 0 4px 14px rgba(15, 118, 110, 0.25); }
+    .btn-primary:hover { background: var(--teal-dark); transform: translateY(-1px); }
+    .btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--border-strong); }
+    .btn-secondary:hover { border-color: var(--teal); color: var(--teal); }
+
+    /* Hero */
+    .hero { padding: 42px 0 38px; border-bottom: 1px solid var(--border); background: radial-gradient(circle at 85% 10%, rgba(15, 118, 110, 0.08), transparent 46%), var(--bg); }
+    .hero-grid { display: grid; grid-template-columns: 0.98fr 1.12fr; gap: 28px; align-items: start; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px;
+      border-radius: 999px; font-size: 0.76rem; font-weight: 600;
+      background: var(--teal-soft); color: var(--teal); border: 1px solid rgba(15, 118, 110, 0.24);
+      margin-bottom: 14px;
+    }
+    .eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal-light); }
+    h1 { font-family: var(--font-display); font-size: clamp(1.7rem, 3.0vw, 2.38rem); line-height: 1.16; letter-spacing: -0.025em; margin: 0 0 12px; }
+    .hero-lead { font-size: 0.96rem; color: var(--ink-secondary); margin: 0 0 18px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; margin-bottom: 16px; }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--teal);
+      border-radius: 12px; padding: 12px 14px; box-shadow: var(--shadow-sm);
+    }
+    .kpi-val { font-family: var(--font-display); font-size: 1.28rem; font-weight: 800; color: var(--teal); line-height: 1.15; }
+    .kpi-lbl { font-size: 0.78rem; font-weight: 600; color: var(--ink); margin-top: 3px; }
+    .kpi-sub { font-size: 0.71rem; color: var(--muted); margin-top: 2px; }
+    .epistemic-box {
+      background: var(--blue-soft); border-left: 4px solid var(--blue); border-radius: 0 10px 10px 0;
+      padding: 11px 14px; font-size: 0.80rem; color: var(--ink-secondary); margin-bottom: 16px;
+    }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    /* Interactive Dark Lab Viewport */
+    .lab-card {
+      background: var(--lab-bg); color: var(--lab-ink); border: 1px solid var(--lab-border);
+      border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-lg);
+    }
+    .lab-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 12px 16px; background: var(--lab-panel); border-bottom: 1px solid var(--lab-border);
+    }
+    .lab-title { font-family: var(--font-display); font-size: 0.87rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .lab-badge { font-family: var(--font-mono); font-size: 0.70rem; padding: 3px 9px; border-radius: 999px; background: rgba(20, 184, 166, 0.16); color: #5eead4; border: 1px solid rgba(94, 234, 212, 0.28); }
+    .lab-controls { display: flex; gap: 6px; flex-wrap: wrap; }
+    .lab-btn {
+      background: rgba(255,255,255,0.06); color: #cbd5e1; border: 1px solid var(--lab-border);
+      border-radius: 7px; padding: 4px 9px; font-size: 0.72rem; font-weight: 600; transition: all 0.15s;
+    }
+    .lab-btn:hover, .lab-btn.active { background: var(--teal); color: #fff; border-color: var(--teal-light); }
+    .lab-btn.warn-active { background: #b91c1c; color: #fff; border-color: #f87171; }
+    .lab-toolbar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+      padding: 9px 14px; background: #0e182b; border-bottom: 1px solid var(--lab-border);
+    }
+    .seg-group { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+    .viewer-stage { position: relative; width: 100%; height: 400px; background: var(--lab-bg); }
+    #cy-viewer, #mol3d-viewer { width: 100%; height: 100%; position: relative; }
+    .viewer-loading {
+      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 8px; background: rgba(11, 18, 32, 0.86); color: #e2e8f0; font-size: 0.82rem; z-index: 10;
+    }
+    .viewer-loading.hidden { display: none; }
+    .cy-legend {
+      display: flex; flex-wrap: wrap; gap: 10px; padding: 8px 14px;
+      background: var(--lab-panel); border-top: 1px solid var(--lab-border); font-size: 0.71rem; color: #cbd5e1;
+    }
+    .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+    .leg-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .leg-sq { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+    .lab-telemetry {
+      padding: 12px 15px; border-top: 1px solid var(--lab-border); background: #0d1627; font-size: 0.78rem;
+    }
+    .tel-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }
+    .tel-item { background: rgba(255,255,255,0.04); border: 1px solid rgba(148,163,184,0.14); border-radius: 8px; padding: 6px 8px; }
+    .tel-k { font-size: 0.65rem; text-transform: uppercase; color: var(--lab-muted); }
+    .tel-v { font-family: var(--font-mono); font-size: 0.76rem; font-weight: 700; color: #f8fafc; margin-top: 1px; }
+    .tel-note { font-size: 0.76rem; color: #cbd5e1; margin: 0; line-height: 1.48; }
+
+    /* Sections */
+    .section { padding: 54px 0; }
+    .section-alt { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .sec-eyebrow { font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--teal); margin-bottom: 6px; }
+    h2 { font-family: var(--font-display); font-size: clamp(1.35rem, 2.2vw, 1.85rem); line-height: 1.22; margin: 0 0 10px; }
+    .sec-lead { font-size: 0.95rem; color: var(--ink-secondary); max-width: 820px; margin: 0 0 26px; }
+
+    .cards-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 20px 22px; box-shadow: var(--shadow-sm);
+    }
+    .section-alt .card { background: var(--bg); }
+    .card h3 { font-family: var(--font-display); font-size: 1.0rem; margin: 0 0 8px; color: var(--ink); }
+    .card p { font-size: 0.86rem; color: var(--ink-secondary); margin: 0; }
+    .tag {
+      display: inline-block; font-size: 0.70rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 8px;
+    }
+    .tag-teal { background: var(--teal-soft); color: var(--teal); }
+    .tag-purple { background: var(--purple-soft); color: var(--purple); }
+    .tag-amber { background: var(--amber-soft); color: var(--amber); }
+    .tag-red { background: var(--red-soft); color: var(--red); }
+    .tag-blue { background: var(--blue-soft); color: var(--blue); }
+
+    /* Figures */
+    .fig-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 16px; box-shadow: var(--shadow-sm); margin-bottom: 24px;
+    }
+    .fig-card img { border-radius: 8px; cursor: zoom-in; border: 1px solid var(--border); background: #fff; }
+    .fig-caption { font-size: 0.82rem; color: var(--ink-secondary); margin-top: 12px; line-height: 1.55; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); margin-bottom: 22px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+    thead th {
+      text-align: left; padding: 11px 12px; background: var(--surface-alt); color: var(--ink);
+      font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 2px solid var(--teal);
+      white-space: nowrap;
+    }
+    tbody td { padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tbody tr:hover { background: rgba(15, 118, 110, 0.035); }
+    .badge-cls { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.70rem; font-weight: 700; white-space: nowrap; }
+    .cls-ok { background: #dcfce7; color: #166534; }
+    .cls-warn { background: #fef3c7; color: #92400e; }
+    .cls-fail { background: #fee2e2; color: #991b1b; }
+    .cls-blue { background: #e0f2fe; color: #075985; }
+
+    /* Docking split layout */
+    .dock-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 24px; align-items: start; margin-bottom: 26px; }
+    .var-pills { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px; background: var(--lab-panel); border-top: 1px solid var(--lab-border); }
+    .var-pill {
+      font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600;
+      padding: 5px 10px; border-radius: 7px; border: 1px solid var(--lab-border);
+      background: rgba(255, 255, 255, 0.05); color: #e2e8f0; transition: all 0.14s;
+    }
+    .var-pill:hover { border-color: #5eead4; }
+    .var-pill.active { background: var(--teal); color: #fff; border-color: #5eead4; }
+
+    /* CTA & References */
+    .cta-banner {
+      background: linear-gradient(135deg, #0b1220 0%, #0f766e 100%);
+      color: #fff; border-radius: var(--radius-lg); padding: 34px 36px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 22px;
+      box-shadow: var(--shadow-lg);
+    }
+    .cta-banner h2 { color: #fff; margin-bottom: 8px; }
+    .cta-banner p { color: #cbd5e1; max-width: 640px; margin: 0; font-size: 0.92rem; }
+    .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn-white { background: #fff; color: #0f172a; }
+    .btn-white:hover { background: #ecfdf5; color: var(--teal-dark); }
+    .btn-outline-w { background: transparent; color: #fff; border-color: rgba(255,255,255,0.4); }
+    .btn-outline-w:hover { background: rgba(255,255,255,0.12); }
+
+    .ref-list { padding-left: 20px; margin: 0; font-size: 0.82rem; color: var(--ink-secondary); }
+    .ref-list li { margin-bottom: 7px; }
+    .ref-list a { color: var(--teal); text-decoration: underline; text-underline-offset: 2px; }
+    footer { padding: 28px 0 38px; border-top: 1px solid var(--border); font-size: 0.80rem; color: var(--muted); }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 999; background: rgba(11, 18, 32, 0.92);
+      display: none; align-items: center; justify-content: center; padding: 24px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-height: 88vh; max-width: 94vw; border-radius: 10px; background: #fff; padding: 8px; }
+    .lightbox-close {
+      position: absolute; top: 18px; right: 24px; background: rgba(255,255,255,0.14); color: #fff;
+      border: 1px solid rgba(255,255,255,0.3); border-radius: 999px; width: 40px; height: 40px; font-size: 1.25rem;
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid, .dock-grid { grid-template-columns: 1fr; }
+      .cards-3 { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .tel-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 20.5 7 20.5 17 12 22 3.5 17 3.5 7"></polygon>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </span>
+        <span>
+          PhD Alejandro Hernández Herrera
+          <span class="brand-sub" data-i18n="brandSub">Quimioinformática · Bioinformática Estructural</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navegación del caso">
+        <a href="index.html" data-i18n="navHome">← Portafolio</a>
+        <a href="#contexto" data-i18n="navWhy">Por qué G. glauca</a>
+        <a href="#quimioinformatica" data-i18n="navChem">Quimioteca &amp; ADME</a>
+        <a href="#redes" data-i18n="navNet">STRING &amp; ORA</a>
+        <a href="#docking" data-i18n="navDock">Docking 7PRX (3D)</a>
+        <a href="#alcance" data-i18n="navScope">Servicio Q1</a>
+        <a href="#referencias" data-i18n="navRefs">Referencias</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="lang-toggle" role="group" aria-label="Idioma / Language">
+          <button type="button" class="lang-btn active" data-lang="es">ES</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <a href="index.html#contacto" class="btn btn-primary btn-sm" data-i18n="navCta">Cotizar estudio</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO + INTERACTIVE CYTOSCAPE.JS NETWORK EXPLORER -->
+  <section class="hero" id="top">
+    <div class="container hero-grid">
+      <div>
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          <span data-i18n="heroEyebrow">Caso Demostrativo Público · Farmacología de Redes Q1 &amp; CADD</span>
+        </div>
+
+        <h1 data-i18n="heroTitle">Auditoría Q1 de Farmacología de Redes y Falsificación Estructural en <em>Galphimia glauca</em></h1>
+
+        <p class="hero-lead" data-i18n="heroLead">
+          Cómo un protocolo reproducible anti-<em>desk-rejection</em> desarma los sesgos típicos en productos naturales —<strong>Flavonoid Centrality</strong>, asimetría en <strong>ChEMBL 37</strong>, inflación por <strong>textmining</strong> en STRING v12.0 y falsos positivos de acoplamiento rígido— integrando datos abiertos (<em>PLoS ONE</em> 2025), Open Targets (Ansiedad/TAG) y validación 3D en <strong>NR3C1 wild-type (PDB 7PRX)</strong> con AutoDock Vina 1.2.7 y ProLIF 2.2.3.
+        </p>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-val">34 / 24</div>
+            <div class="kpi-lbl" data-i18n="kpi1Lbl">Catálogo fitoquímico curado</div>
+            <div class="kpi-sub" data-i18n="kpi1Sub">24 PubChem+RDKit · 9/9 galphiminas 0 PAINS</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val">0 vs. 85</div>
+            <div class="kpi-lbl" data-i18n="kpi2Lbl">Asimetría ChEMBL 37 (≤10 µM)</div>
+            <div class="kpi-sub" data-i18n="kpi2Sub">5/5 galphiminas (0) vs. Quercetina (85 dianas)</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val">-78.3 %</div>
+            <div class="kpi-lbl" data-i18n="kpi3Lbl">Colapso STRING sin textmining</div>
+            <div class="kpi-sub" data-i18n="kpi3Sub">23 → 5 aristas en A2 · 55 → 9 (-83.6%) en AB</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val">0.209 Å</div>
+            <div class="kpi-lbl" data-i18n="kpi4Lbl">Redocking NR3C1 (PDB 7PRX)</div>
+            <div class="kpi-sub" data-i18n="kpi4Sub">Control neg. ProLIF = 0 · 9/9 galphiminas falsificadas</div>
+          </div>
+        </div>
+
+        <div class="epistemic-box" data-i18n="epistemicNote">
+          <strong>Principio anti-salto causal (Li 2021 · Wu 2026):</strong> Una red PPI, una vía ORA o un score de docking jamás demuestran eficacia clínica ni sinergia. Este caso ilustra cómo nuestro servicio Q1 prioriza hipótesis falsables y reporta honestamente tanto las señales robustas como las falsificaciones estructurales.
+        </div>
+
+        <div class="hero-cta">
+          <a href="#docking" class="btn btn-primary" data-i18n="ctaDock">Explorar Docking 3D (NR3C1)</a>
+          <a href="https://github.com/alexthorr/galphimia-network-pharmacology-q1" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="ctaRepo">Ver código y datos en GitHub ↗</a>
+          <a href="#alcance" class="btn btn-secondary" data-i18n="ctaScope">Demo vs. Consultoría Q1</a>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE CYTOSCAPE.JS LAB -->
+      <div class="lab-card" id="visor-red">
+        <div class="lab-head">
+          <div class="lab-title">
+            <span data-i18n="cyTitle">Explorador Interactivo de Red C–T–P</span>
+            <span class="lab-badge" id="cy-mode-badge">A2 · Específico · Todos</span>
+          </div>
+          <div class="lab-controls">
+            <button type="button" class="lab-btn active" id="btn-pw-toggle" data-i18n="btnPw">Vías ORA</button>
+            <button type="button" class="lab-btn" id="btn-fit" data-i18n="btnFit">Ajustar</button>
+          </div>
+        </div>
+
+        <div class="lab-toolbar">
+          <div class="seg-group" role="group" aria-label="Cohorte química">
+            <button type="button" class="lab-btn active" data-cohort="specific" data-i18n="btnCohA2">Solo Galphiminas (A2 · 14)</button>
+            <button type="button" class="lab-btn" data-cohort="mixed" data-i18n="btnCohAB">+ Flavonoides (AB · Sesgo FHC)</button>
+          </div>
+          <div class="seg-group" role="group" aria-label="Filtro STRING">
+            <button type="button" class="lab-btn active" data-ppi="all" data-i18n="btnPpiAll">STRING ≥0.4</button>
+            <button type="button" class="lab-btn" data-ppi="no_tm" data-i18n="btnPpiNoTm">Sin Textmining</button>
+            <button type="button" class="lab-btn" data-ppi="physical" data-i18n="btnPpiPhys">Física</button>
+          </div>
+        </div>
+
+        <div class="viewer-stage">
+          <div id="cy-viewer"></div>
+          <div id="cy-loading" class="viewer-loading">
+            <span data-i18n="cyLoading">Cargando grafo interactivo verificado (39 nodos · 142 aristas)...</span>
+          </div>
+        </div>
+
+        <div class="cy-legend">
+          <span class="leg-item"><span class="leg-dot" style="background:#14b8a6;"></span> <span data-i18n="legGalph">Galphiminas (Cohorte A)</span></span>
+          <span class="leg-item"><span class="leg-dot" style="background:#ef4444;"></span> <span data-i18n="legFlav">Flavonoides / inyectados (FHC)</span></span>
+          <span class="leg-item"><span class="leg-dot" style="background:#38bdf8;"></span> <span data-i18n="legTgt">Dianas Ansiedad A2</span></span>
+          <span class="leg-item"><span class="leg-dot" style="background:#f59e0b;border:2px solid #fff;"></span> <span>NR3C1 (Docking 7PRX)</span></span>
+          <span class="leg-item"><span class="leg-sq" style="background:#a855f7;"></span> <span data-i18n="legPw">Vías ORA (n≥2)</span></span>
+        </div>
+
+        <div class="lab-telemetry">
+          <div class="tel-grid">
+            <div class="tel-item"><div class="tel-k" data-i18n="telNode">Nodo / Escenario</div><div class="tel-v" id="cy-tel-node">A2 Específico</div></div>
+            <div class="tel-item"><div class="tel-k" data-i18n="telVis">Nodos / PPI</div><div class="tel-v" id="cy-tel-counts">14 dianas · 23 PPI</div></div>
+            <div class="tel-item"><div class="tel-k" data-i18n="telHub">Hub / Evidencia</div><div class="tel-v" id="cy-tel-hub">ADRB2 / PTGS2</div></div>
+            <div class="tel-item"><div class="tel-k" data-i18n="telMeta">Métrica Clave</div><div class="tel-v" id="cy-tel-meta">FE 2.73× (Ansiedad)</div></div>
+          </div>
+          <p class="tel-note" id="cy-tel-note" data-i18n="cyDefaultNote">Haz clic en cualquier compuesto, diana (p. ej. NR3C1 o PIK3R1) o vía para inspeccionar su origen, grado STRING y nivel de evidencia. Cambia a «+ Flavonoides» o «Sin Textmining» para ver el sesgo en tiempo real.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 1: WHY GALPHIMIA GLAUCA -->
+  <section class="section" id="contexto">
+    <div class="container">
+      <div class="sec-eyebrow" data-i18n="sec1Eyebrow">01 · Contexto Etnofarmacológico, Clínico y Paradojas SAR</div>
+      <h2 data-i18n="sec1Title">Por qué <em>Galphimia glauca</em> es el caso de prueba ideal para Farmacología de Redes Q1</h2>
+      <p class="sec-lead" data-i18n="sec1Lead">
+        Conocida en México como <em>calderona amarilla</em> o <em>árnica roja</em>, <em>G. glauca</em> Cav. (Malpighiaceae) combina respaldo clínico real en ansiedad (4 ensayos controlados y desarrollo institucional del IMSS), una relación estructura–actividad (SAR) experimental radical en el carbono C-6 de sus triterpenos y datos públicos recientes de farmacognosia en red (Cambero Acosta &amp; de Anda-Jáuregui, <em>PLoS ONE</em> 2025, <code>PMC12212526</code>) que permiten una re-auditoría abierta y verificable.
+      </p>
+
+      <div class="cards-3">
+        <div class="card">
+          <span class="tag tag-teal" data-i18n="c1Tag">Evidencia Clínica y SFE-CO₂</span>
+          <h3 data-i18n="c1Title">4 ensayos clínicos en ansiedad y estandarización supercrítica</h3>
+          <p data-i18n="c1Text">
+            Extractos estandarizados en <strong>Galphimina-B</strong> han mostrado reducciones de ansiedad comparables a lorazepam, sertralina y alprazolam en TAG y ansiedad social con menor somnolencia diurna (4.7 % vs. 22.2 %; Herrera-Arellano 2007/2012; Romero-Cerecero 2018/2019), sin equivaler aún a registro sanitario comercial confirmado. La extracción con <strong>CO₂ supercrítico</strong> (Verónico Sánchez 2020) enriquece G-B <strong>2.78×</strong> (19.5 ± 5.2 mg/g; 86.1 % área de galphiminas) frente al extracto metanólico (7.01 mg/g).
+          </p>
+        </div>
+
+        <div class="card">
+          <span class="tag tag-purple" data-i18n="c2Tag">Interruptor SAR en C-6</span>
+          <h3 data-i18n="c2Title">Un solo oxígeno en C-6 invierte SNC vs. antiinflamación</h3>
+          <p data-i18n="c2Text">
+            En modelos <em>in vivo</em>, <strong>Galphimina-B</strong> (C-6 desoxi <code>-H</code>) modula neuronas dopaminérgicas en VTA/NMDA y potencia la catalepsia por haloperidol, pero es <strong>inactiva</strong> en edema por TPA (17.0 %). Inversamente, <strong>Galphimina-A</strong> (<code>C-6 -OH</code>) y <strong>Galphimina-E</strong> (<code>C-6 -OAc</code>) son potentes antiinflamatorios (<code>DE₅₀ = 0.81</code> y <code>0.31 mg/oreja</code>, <code>Emax &gt; 90 %</code>) y antagonizan la catalepsia (González-Cortazar 2014; Santillán-Urquiza 2018). Las herramientas 2D ignoran esta estereoquímica fina.
+          </p>
+        </div>
+
+        <div class="card">
+          <span class="tag tag-amber" data-i18n="c3Tag">Re-Auditoría de Datos Abiertos</span>
+          <h3 data-i18n="c3Title">Qué añade un protocolo Q1 sobre un análisis convencional</h3>
+          <p data-i18n="c3Text">
+            Al auditar los archivos abiertos de Cambero Acosta (2025), verificamos tres puntos críticos: (1) las probabilidades en SwissTargetPrediction tienen techo en <code>0.1422</code> (con <code>0</code> hits ≥ 0.10 para G-G/G-I); (2) su TSV de STRING utilizó <code>combined_score ≥ 0.150</code> (mediana <code>0.269</code>) sin cruce con diseasoma de ansiedad; y (3) no contrastó el impacto de flavonoides ubicuos (quercetina/kaempferol) co-presentes en extractos de <em>G. glauca</em>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: CHEMINFORMATICS & CHEMBL 37 ASYMMETRY -->
+  <section class="section section-alt" id="quimioinformatica">
+    <div class="container">
+      <div class="sec-eyebrow" data-i18n="sec2Eyebrow">02 · Etapas 1–2 · Quimioteca Analítica, Espacio Químico y ChEMBL 37</div>
+      <h2 data-i18n="sec2Title">Por qué los filtros rígidos eliminan a las galphiminas y preservan flavonoides con alertas PAINS</h2>
+      <p class="sec-lead" data-i18n="sec2Lead">
+        Curamos <strong>34 fitoquímicos documentados</strong> en tres cohortes analíticas reales: <strong>24 estructuras verificadas en PubChem + RDKit</strong> (9 galphiminas A–I, 6 fenólicos/flavonoides y 9 lipofílicos GC-MS) y <strong>10 análogos recientes/complejos</strong> (incluyendo G-J, G-K, G-L, galphimidina B, glaucacetalina E y flavonoles galoilados) conservados transparentemente como no indexados sin inventar SMILES.
+      </p>
+
+      <div class="fig-card">
+        <img id="img-fig1" src="assets/img/galphimia_fig1_cheminformatics_es.png" alt="Espacio químico BOILED-Egg, paradoja Lipinski/PAINS y asimetría en ChEMBL 37" data-zoom />
+        <p class="fig-caption" data-i18n="fig1Cap">
+          <strong>Figura 1.</strong> (A) Espacio químico BOILED-Egg (Daina &amp; Zoete 2016) con vector SAR en C-6: la desoxigenación de <code>Galphimina-A</code> (<code>TPSA 133.5 Å²</code>, <code>cLogP 2.67</code>) a <code>Galphimina-B</code> (<code>TPSA 113.3 Å²</code>, <code>cLogP 3.70</code>) reduce el TPSA en <strong>20.23 Å²</strong> y eleva la lipofilia en <strong>+1.03</strong>, favoreciendo su exposición en SNC junto a la matriz lipofílica (ácido palmítico en zona BBB). (B) Un filtro rígido de cero violaciones (<code>MW ≤ 500 Da</code> + <code>CNS MPO ≥ 4.0</code>) retiene únicamente <code>4</code> fenólicos ubicuos (<code>3</code> con alerta PAINS catecol/pirogalol) y descarta al <strong>100 % de las galphiminas</strong> (<code>MW 516.7–574.7 Da</code>, <code>0</code> alertas PAINS). (C) Asimetría real en <strong>ChEMBL 37</strong> (bioensayos humanos sin censura <code>≤ 10 µM</code>): <code>5/5</code> galphiminas indexadas tienen <strong>0</strong> dianas experimentales frente a <code>85</code> de quercetina y <code>33</code> de kaempferol.
+        </p>
+      </div>
+
+      <div class="fig-card">
+        <img src="assets/img/galphimia_2d_structures_grid.png" alt="Parrilla 2D estilo ACS-1996 de Galphiminas y comparadores fenólicos" data-zoom />
+        <p class="fig-caption" data-i18n="figGridCap">
+          <strong>Estructuras 2D verificadas (RDKit / estilo ACS 1996):</strong> Contraste visual directo del sustituyente en C-6 del anillo B entre <code>Galphimina A (C6-OH)</code>, <code>Galphimina B (C6-H)</code> y <code>Galphimina E (C6-OAc)</code> frente a los flavonoides/fenólicos ubicuos confirmados en hojas de <em>G. glauca</em> (<code>Quercetina</code>, <code>Kaempferol</code> y <code>Ácido gálico</code>).
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th data-i18n="thComp">Compuesto</th>
+              <th data-i18n="thCoh">Cohorte</th>
+              <th>PubChem / ChEMBL</th>
+              <th data-i18n="thForm">Fórmula</th>
+              <th>MW (Da)</th>
+              <th>cLogP / TPSA</th>
+              <th>CNS MPO</th>
+              <th>PAINS</th>
+              <th data-i18n="thChembl">Dianas ChEMBL 37</th>
+            </tr>
+          </thead>
+          <tbody id="chem-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: STRING SENSITIVITY, FLAVONOID CENTRALITY & GENE-LEVEL ORA -->
+  <section class="section" id="redes">
+    <div class="container">
+      <div class="sec-eyebrow" data-i18n="sec3Eyebrow">03 · Etapas 3–7 · Open Targets, STRING v12.0 Sin Textmining y ORA Génico</div>
+      <h2 data-i18n="sec3Title">Cómo los flavonoides secuestran la topología y el textmining infla el 78–84 % de la red</h2>
+      <p class="sec-lead" data-i18n="sec3Lead">
+        Cruzamos las dianas predichas de galphiminas (<code>Prob ≥ 0.10</code>, separando complejos multisubunidad) contra el diseasoma clínico curado de <strong>Ansiedad / TAG en Open Targets</strong> (<code>MONDO_0005618 ≥ 0.10 ∪ MONDO_0001942 ≥ 0.05</code>, <code>N = 622</code>), obteniendo <strong>14 dianas enriquecidas (<code>FE = 2.73×</code>, <code>p = 6.63 × 10⁻⁴</code>)</strong>. Al mezclar los fenólicos ubicuos (<code>ChEMBL 37</code>), se inyectan <strong>8 dianas externas (<code>34.8 %</code>, Jaccard = 0.609)</strong> y <strong><code>PIK3R1</code></strong> (exclusivo de quercetina) asciende al <strong>hub #1</strong> en alta confianza y sin textmining.
+      </p>
+
+      <div class="fig-card">
+        <img id="img-fig2" src="assets/img/galphimia_fig2_network_sensitivity_es.png" alt="Sensibilidad STRING v12.0, sesgo Flavonoid Centrality y ORA a nivel génico" data-zoom />
+        <p class="fig-caption" data-i18n="fig2Cap">
+          <strong>Figura 2.</strong> (A) Análisis de sensibilidad en <strong>STRING v12.0</strong> (<code>Homo sapiens</code>, <code>add_nodes = 0</code>): recalcular el score bayesiano sin <code>textmining</code> (error máx. fórmula = <code>0.00091</code>) reduce la red funcional en <strong>-78.3 %</strong> (<code>23 → 5</code> en A2) y <strong>-83.6 %</strong> (<code>55 → 9</code> en AB), e incluso <code>3/7</code> aristas de la subred física de A2 dependen exclusivamente de minería de texto (<code>7 → 4</code>). (B) Demostración empírica de <em>Flavonoid Centrality</em> (Diao et al., 2026): las barras rojas muestran dianas inyectadas exclusivamente por flavonoides (<code>MAOA</code>, <code>PIK3R1</code>, <code>SNCA</code>, <code>DRD4</code>). (C) Enriquecimiento ORA <strong>estrictamente a nivel génico</strong> (<code>n ≥ 2</code> genes, <code>FDR &lt; 0.05</code>): elimina el artefacto de multiplicidad de entidades de Reactome v99 (donde 2 genes <code>NR3C1/PGR</code> inflaron artificialmente <code>FDR = 2.46e-14</code> frente al valor génico real <code>0.0394</code>) y destaca <code>hsa04080 Neuroactive ligand-receptor interaction</code> (<code>FDR = 1.2e-5</code>, incluye <code>NR3C1</code>) y <code>GO:0007610 Behavior</code> (<code>7</code> genes, <code>FDR = 5.7e-5</code>).
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="thScen">Escenario STRING v12.0 (taxid 9606, add_nodes = 0)</th>
+              <th data-i18n="thNodes">Nodos</th>
+              <th data-i18n="thEdges">Aristas</th>
+              <th data-i18n="thIso">Aislados</th>
+              <th>LCC</th>
+              <th data-i18n="thDens">Densidad</th>
+              <th data-i18n="thTop">Top 5 por Grado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>A2 Específico · Funcional ≥ 0.400 (Todos)</strong></td><td class="mono">14</td><td class="mono"><strong>23</strong></td><td class="mono">3</td><td class="mono">11</td><td class="mono">0.253</td><td class="mono">ADRB2, PTGS2, PGR, IL1B, NR3C1</td></tr>
+            <tr><td>A2 Específico · Funcional ≥ 0.700 (Alta)</td><td class="mono">14</td><td class="mono">6</td><td class="mono">7</td><td class="mono">5</td><td class="mono">0.066</td><td class="mono">ADRB2, NR3C1, ADRB1, ADRB3, PGR</td></tr>
+            <tr><td>A2 Específico · Funcional ≥ 0.400 <strong>Sin Textmining</strong></td><td class="mono">14</td><td class="mono"><strong>5</strong> (-78.3%)</td><td class="mono">7</td><td class="mono">3</td><td class="mono">0.055</td><td class="mono">ADRB1, ADRB2, ADRB3, IL1B, NR3C1</td></tr>
+            <tr><td>A2 Específico · Subred Física ≥ 0.400 (Todos → Sin TM)</td><td class="mono">14</td><td class="mono">7 → <strong>4</strong></td><td class="mono">7 → 9</td><td class="mono">7 → 3</td><td class="mono">0.044</td><td class="mono">ADRB2, ADRB1, ADRB3, NR3C1, PGR</td></tr>
+            <tr><td><strong>AB Mixto (+ Flavonoides) · Funcional ≥ 0.400 (Todos)</strong></td><td class="mono">23</td><td class="mono"><strong>55</strong></td><td class="mono">2</td><td class="mono">21</td><td class="mono">0.217</td><td class="mono">PTGS2, IL1B, ADRB2, <strong style="color:var(--red);">MAOA</strong>, NR3C1</td></tr>
+            <tr><td>AB Mixto (+ Flavonoides) · Funcional ≥ 0.400 <strong>Sin TM</strong></td><td class="mono">23</td><td class="mono"><strong>9</strong> (-83.6%)</td><td class="mono">11</td><td class="mono">5</td><td class="mono">0.036</td><td class="mono"><strong style="color:var(--red);">PIK3R1 (#1)</strong>, PGR, ADRB1, ADRB2, ADRB3</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: VALIDATED DOCKING & PROLIF ON NR3C1 (7PRX) -->
+  <section class="section section-alt" id="docking">
+    <div class="container">
+      <div class="sec-eyebrow" data-i18n="sec4Eyebrow">04 · Etapa 8 · Validación Estructural (AutoDock Vina 1.2.7 + Meeko + ProLIF 2.2.3)</div>
+      <h2 data-i18n="sec4Title">Falsificación biofísica en <code>NR3C1</code> wild-type (<code>PDB 7PRX</code>): cuando la física 3D refuta la similitud 2D</h2>
+      <p class="sec-lead" data-i18n="sec4Lead">
+        Seleccionamos el <strong>Receptor de Glucocorticoides humano wild-type (<code>NR3C1</code>, <code>P04150</code>, <code>PDB 7PRX</code>, 2.20 Å, 0 mutaciones</strong> frente a 7 mutaciones ingenierizadas en <code>4P6W</code>) por ser la diana de mayor probabilidad de galphiminas (<code>9/9</code>, <code>Prob 0.1422</code>), específica sin flavonoides y presente en <code>hsa04080</code>. Aunque el redocking de velsecorat (<code>82H</code>, 607 Da) validó con <strong><code>RMSD = 0.209 Å</code> (<code>-14.554 kcal/mol</code>)</strong>, el acoplamiento rígido <strong>refutó la unión ortostérica de las 9/9 galphiminas</strong> (<code>+0.761</code> a <code>+6.109 kcal/mol</code>), exponiendo además la trampa energética de los flavonoides planos y su inversión de rango en ProLIF.
+      </p>
+
+      <div class="dock-grid">
+        <!-- 3Dmol.js Interactive Docking Viewport -->
+        <div class="lab-card" id="visor3d">
+          <div class="lab-head">
+            <div class="lab-title">
+              <span data-i18n="lab3dTitle">Bolsillo 3D Validado · NR3C1 (7PRX)</span>
+              <span class="lab-badge" id="pdb-badge">7PRX · 82H · 0.209 Å</span>
+            </div>
+            <div class="lab-controls">
+              <button type="button" class="lab-btn" id="btn3dZoom" data-i18n="btnZoom">Zoom bolsillo</button>
+              <button type="button" class="lab-btn" id="btn3dFull" data-i18n="btnFull">Proteína</button>
+              <button type="button" class="lab-btn" id="btn3dSurf" data-i18n="btnSurf">Superficie</button>
+              <button type="button" class="lab-btn" id="btn3dSpin" data-i18n="btnSpin">Rotar</button>
+            </div>
+          </div>
+
+          <div class="viewer-stage" style="height:355px;">
+            <div id="mol3d-viewer"></div>
+            <div id="mol3d-loading" class="viewer-loading">
+              <span data-i18n="mol3dLoading">Cargando complejo cristalográfico verificado PDB 7PRX...</span>
+            </div>
+          </div>
+
+          <div class="var-pills" id="dock-pills"></div>
+
+          <div class="lab-telemetry">
+            <div class="tel-grid">
+              <div class="tel-item"><div class="tel-k" data-i18n="dtLig">Ligando</div><div class="tel-v" id="dt-lig">82H (Nativo)</div></div>
+              <div class="tel-item"><div class="tel-k">Vina 1.2.7</div><div class="tel-v" id="dt-vina">-14.55 kcal/mol</div></div>
+              <div class="tel-item"><div class="tel-k">ProLIF 2.2.3</div><div class="tel-v" id="dt-prolif">Ref 11/11</div></div>
+              <div class="tel-item"><div class="tel-k" data-i18n="dtPolar">Polares Insat.</div><div class="tel-v" id="dt-polar">RMSD 0.209 Å</div></div>
+            </div>
+            <p class="tel-note" id="dt-note"></p>
+          </div>
+        </div>
+
+        <!-- Dual Ranking Summary Table -->
+        <div>
+          <div class="table-wrap" style="margin-bottom:14px;">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="thLig">Ligando (NR3C1_7PRX)</th>
+                  <th>Vina (kcal/mol)</th>
+                  <th data-i18n="thEr">Rank Vina</th>
+                  <th data-i18n="thSr">Rank ProLIF</th>
+                  <th data-i18n="thUnsat">Polares Insat.</th>
+                  <th data-i18n="thStat">Evaluación</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Velsecorat (82H, Ref.)</strong></td><td class="mono"><strong>-14.554</strong></td><td class="mono">Control</td><td class="mono">11/11 feat.</td><td class="mono">0</td><td><span class="badge-cls cls-blue">RMSD 0.209 Å</span></td></tr>
+                <tr><td><strong>Ácido gálico</strong> (GG17)</td><td class="mono">-6.580</td><td class="mono">#3</td><td class="mono"><strong>#1</strong> (6.38%)</td><td class="mono"><strong>0</strong></td><td><span class="badge-cls cls-ok">Arg611/Gln570/Phe623</span></td></tr>
+                <tr><td><strong>Kaempferol</strong> (GG16)</td><td class="mono">-9.256</td><td class="mono">#2</td><td class="mono">#2 (2.13%)</td><td class="mono">2</td><td><span class="badge-cls cls-warn">Solo Phe623 (π)</span></td></tr>
+                <tr><td><strong>Quercetina</strong> (GG15)</td><td class="mono"><strong>-9.435</strong></td><td class="mono"><strong>#1</strong></td><td class="mono">#3 (2.13%)</td><td class="mono">3</td><td><span class="badge-cls cls-warn">Trampa flavonoide</span></td></tr>
+                <tr><td><strong>Galphimina B</strong> (GG02, C6-H)</td><td class="mono"><strong>+0.761</strong></td><td class="mono">#4</td><td class="mono">#4 (0% dir.)</td><td class="mono">4</td><td><span class="badge-cls cls-fail">Repulsión rígida</span></td></tr>
+                <tr><td>Galphimina F (GG06)</td><td class="mono">+1.277</td><td class="mono">#5</td><td class="mono">#5 (0% dir.)</td><td class="mono">4</td><td><span class="badge-cls cls-fail">Repulsión rígida</span></td></tr>
+                <tr><td>Galphimina E (GG05, C6-OAc)</td><td class="mono">+5.720</td><td class="mono">—</td><td class="mono">—</td><td class="mono">5</td><td><span class="badge-cls cls-fail">Choque estérico C-6</span></td></tr>
+                <tr><td>Galphimina A (GG01, C6-OH)</td><td class="mono">+5.884</td><td class="mono">—</td><td class="mono">—</td><td class="mono">4</td><td><span class="badge-cls cls-fail">Choque estérico C-6</span></td></tr>
+                <tr><td>Galphiminas C, D*, G, H*, I</td><td class="mono">+2.71 a +6.11</td><td class="mono">—</td><td class="mono">—</td><td class="mono">5–6</td><td><span class="badge-cls cls-fail">Incompatibles (5/5)</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="epistemic-box" style="margin:0;border-left-color:var(--teal);background:var(--teal-soft);" data-i18n="dockTakeaway">
+            <strong>¿Por qué esta falsificación es oro científico?</strong> Muestra que nuestro servicio <em>nunca maquilla poses</em>: el bolsillo agonista cerrado de <code>7PRX</code> aloja a <code>82H</code> (lineal, 607 Da), pero rechaza la jaula 3D globular de las galphiminas (<code>Fsp³ ≈ 0.78</code>) con un salto estérico de <code>+5.0 kcal/mol</code> al oxigenar C-6. Además, exhibe la <strong>divergencia entre energía Vina y calidad estructural ProLIF</strong> (<code>control negativo +1000 Å = 0 contactos</code>; *G-D y G-H presentan 1 centro quiral no definido en PubChem, señalado en manifiesto).
+          </div>
+        </div>
+      </div>
+
+      <div class="fig-card">
+        <img id="img-fig3" src="assets/img/galphimia_fig3_docking_prolif_es.png" alt="Falsificación estérica en NR3C1 (7PRX), divergencia Vina vs ProLIF y huella de residuos" data-zoom />
+        <p class="fig-caption" data-i18n="fig3Cap">
+          <strong>Figura 3.</strong> (A) Espectro energético en <code>AutoDock Vina 1.2.7</code> sobre <code>NR3C1_7PRX</code>: el control nativo <code>82H</code> alcanza <code>-14.55 kcal/mol</code> (<code>RMSD = 0.209 Å</code>) y los flavonoides planos <code>-9.44 / -9.26 kcal/mol</code>, mientras las 9 galphiminas sufren repulsión estérica rígida (<code>+0.76</code> a <code>+6.11 kcal/mol</code>) con gradiente claro en C-6. (B) Inversión de ranking en <strong>ProLIF 2.2.3</strong>: <code>Ácido gálico</code> (Vina #3) obtiene el <strong>#1 estructural</strong> (<code>0</code> polares insatisfechos, <code>6.38 %</code> cobertura polar dirigida) superando a <code>Quercetina</code> (Vina #1, <code>3</code> polares insatisfechos). (C) Frecuencia de contactos específicos y no-VdW en el bolsillo (<code>Phe623</code>, <code>Gln570</code>, <code>Arg611</code>, <code>Met604</code>).
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: Q1 AUDIT SCORECARD & LEAN DEMO VS FULL SERVICE -->
+  <section class="section" id="alcance">
+    <div class="container">
+      <div class="sec-eyebrow" data-i18n="sec5Eyebrow">05 · Auditoría Adversaria Q1 y Alcance del Servicio de Consultoría</div>
+      <h2 data-i18n="sec5Title">Demostración ligera en esta página vs. Servicio Completo de Consultoría en Farmacología de Redes Q1/Q2</h2>
+      <p class="sec-lead" data-i18n="sec5Lead">
+        Este caso demostrativo fue auditado por un módulo revisor adversario independiente (<code>np-q1-reviewer</code>) que detectó y corrigió en tiempo real la versión de <code>ChEMBL 37</code>, relaciones censuradas <code>&gt;</code>, la inflación de entidades de Reactome v99 y el <code>textmining</code> dentro de la subred física STRING. En consultorías contratadas para artículos originales o tesis, escalamos esta misma arquitectura auditable al proyecto completo del cliente:
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:21%;" data-i18n="scCol1">Capa Analítica</th>
+              <th style="width:34%;" data-i18n="scCol2">Ejecutado en esta Demo (<em>G. glauca</em>)</th>
+              <th style="width:45%;" data-i18n="scCol3">Servicio Completo de Consultoría Q1/Q2</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong data-i18n="scR1">1. Quimioteca y ADMET</strong></td>
+              <td data-i18n="scR1d">34 fitoquímicos bibliográficos (24 verificados PubChem+RDKit), CNS MPO, BOILED-Egg y auditoría PAINS equilibrada.</td>
+              <td data-i18n="scR1f">Curación directa sobre el <strong>perfil LC-MS/HPLC/RMN del cliente</strong>, ADMET consenso multi-motor (RDKit + ADMETlab 3.0 + Deep-PK), enumeración estereoquímica completa y análisis de metabolitos plasmáticos / fase II.</td>
+            </tr>
+            <tr>
+              <td><strong data-i18n="scR2">2. Dianas y Diseasoma</strong></td>
+              <td data-i18n="scR2d">Re-auditoría SwissTargetPrediction (<em>PLoS ONE</em> 2025) + <code>ChEMBL 37</code> sin censura + Open Targets Ansiedad/TAG (<code>N = 622</code>).</td>
+              <td data-i18n="scR2f">Integración multi-fuente (ChEMBL, BindingDB, Open Targets, GeneCards, TTD, GEO/RNA-Seq DEGs), control explícito de <em>Flavonoid Centrality</em> y sensibilidad multi-corte hipergeométrica.</td>
+            </tr>
+            <tr>
+              <td><strong data-i18n="scR3">3. Redes PPI y ORA</strong></td>
+              <td data-i18n="scR3d">STRING v12.0 (0.4/0.7/0.9, bayesiano sin <code>textmining</code>, física sin TM), ORA génico (<code>n ≥ 2</code>) y grafo <code>Cytoscape.js</code>.</td>
+              <td data-i18n="scR3f">Topología reproducible NetworkX/Cytoscape + módulos + ORA/GSEA con <strong>sensibilidad de universo de fondo tisular</strong>, mapas de redundancia Jaccard y redes heterogéneas multicapa listas para revista.</td>
+            </tr>
+            <tr>
+              <td><strong data-i18n="scR4">4. Validación CADD 3D</strong></td>
+              <td data-i18n="scR4d">1 diana <em>holo</em> validada (<code>NR3C1</code>, <code>7PRX</code>, redocking <code>0.209 Å</code>) + 12 ligandos + <strong>ProLIF 2.2.3</strong> + control negativo <code>+1000 Å</code>.</td>
+              <td data-i18n="scR4f"><strong>Docking multi-diana</strong> (p. ej. <code>PTGS2</code>, <code>PRKCA</code>, conformaciones antagonistas/<em>induced-fit</em>), controles positivos clínicos + <em>decoys</em>, huellas ProLIF, renderizado PyMOL 300 dpi y <strong>Dinámica Molecular multirréplica (estándar JCIM, ≥ 3 réplicas)</strong>.</td>
+            </tr>
+            <tr>
+              <td><strong data-i18n="scR5">5. Auditoría Q1 y Citas</strong></td>
+              <td data-i18n="scR5d">Reporte adversario 7 dimensiones (Li 2021), <code>24/24</code> citas verificadas (CrossRef/OpenAlex) y <code>manifest_sha256</code>.</td>
+              <td data-i18n="scR5f">Borrador completo de Métodos/Resultados/Limitaciones calibrado por revista objetivo, paquete FAIR/Zenodo, declaración ética de IA (COPE/ICMJE) y acompañamiento en ronda de revisores.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: CTA + 24/24 VERIFIED REFERENCES -->
+  <section class="section section-alt" id="referencias">
+    <div class="container">
+      <div class="cta-banner" style="margin-bottom:42px;">
+        <div>
+          <h2 data-i18n="ctaBannerTitle">¿Desarrollas un artículo de Farmacología de Redes o Productos Naturales rumbo a revistas Q1/Q2?</h2>
+          <p data-i18n="ctaBannerDesc">
+            Colaboro con grupos de etnofarmacología, fitoquímica, farmacología experimental y posgrado para transformar perfiles químicos en estudios reproducibles, blindados contra rechazo editorial y con validación estructural 3D real.
+          </p>
+        </div>
+        <div class="cta-actions">
+          <a href="index.html#contacto" class="btn btn-white" data-i18n="ctaBtn1">Solicitar cotización</a>
+          <a href="https://github.com/alexthorr/galphimia-network-pharmacology-q1" target="_blank" rel="noopener noreferrer" class="btn btn-outline-w">GitHub Repo ↗</a>
+          <a href="https://www.linkedin.com/in/alejandro-hern%C3%A1ndez-herrera31/" target="_blank" rel="noopener noreferrer" class="btn btn-outline-w">LinkedIn</a>
+          <a href="mailto:alexhdz3110@gmail.com?subject=Consulta%20Farmacologia%20de%20Redes%20Q1" class="btn btn-outline-w">Email</a>
+        </div>
+      </div>
+
+      <div class="sec-eyebrow" data-i18n="refEyebrow">06 · Trazabilidad SHA-256 y Referencias 100 % Verificadas (CrossRef / OpenAlex)</div>
+      <h2 data-i18n="refTitle">Fuentes primarias y bibliografía clave auditada (24/24)</h2>
+      <p style="font-size:0.84rem;color:var(--ink-secondary);margin:0 0 14px;" data-i18n="refNote">
+        Datos primarios obtenidos directamente de <strong>PubChem</strong>, <strong>ChEMBL 37</strong>, <strong>Open Targets Platform</strong>, <strong>STRING v12.0</strong>, <strong>Reactome v99</strong>, <strong>RCSB PDB</strong> (<code>7PRX</code>) y el repositorio abierto de Cambero Acosta &amp; de Anda-Jáuregui (2025, <code>PMC12212526</code>). Checksums criptográficos en <a href="manifest_sha256_galphimia.json" style="color:var(--teal);text-decoration:underline;"><code>manifest_sha256_galphimia.json</code></a>.
+      </p>
+
+      <ol class="ref-list">
+        <li>Cambero Acosta MJ, de Anda-Jáuregui G. Network pharmacognosy of <em>Galphimia glauca</em>: Mapping the molecular landscape of a traditional Mexican medicinal plant. <em>PLoS ONE</em>. 2025;20(7):e0317546. <a href="https://doi.org/10.1371/journal.pone.0317546" target="_blank" rel="noopener noreferrer">DOI: 10.1371/journal.pone.0317546</a> · PMC12212526.</li>
+        <li>González-Cortazar M, Herrera-Ruiz M, Zamilpa A, Jiménez-Ferrer E, Marquina S, Álvarez L, Tortoriello J. Anti-inflammatory activity and chemical profile of <em>Galphimia glauca</em>. <em>Planta Medica</em>. 2014;80(1):90–96. <a href="https://doi.org/10.1055/s-0033-1360150" target="_blank" rel="noopener noreferrer">DOI: 10.1055/s-0033-1360150</a>.</li>
+        <li>Santillán-Urquiza MA, Herrera-Ruiz M, Zamilpa A, Jiménez-Ferrer E, Román-Ramos R, Tortoriello J. Pharmacological interaction of <em>Galphimia glauca</em> extract and natural galphimines with Ketamine and Haloperidol on different behavioral tests. <em>Biomedicine &amp; Pharmacotherapy</em>. 2018;103:879–888. <a href="https://doi.org/10.1016/j.biopha.2018.04.082" target="_blank" rel="noopener noreferrer">DOI: 10.1016/j.biopha.2018.04.082</a>.</li>
+        <li>Santillán-Urquiza MA, Herrera-Ruiz M, Zamilpa A, et al. <em>Galphimia glauca</em> and natural galphimines block schizophrenia-like symptoms induced with apomorphine and MK-801 in mice. <em>Evid. Based Complement. Alternat. Med.</em> 2019;2019:8404258. <a href="https://doi.org/10.1155/2019/8404258" target="_blank" rel="noopener noreferrer">DOI: 10.1155/2019/8404258</a>.</li>
+        <li>Verónico Sánchez FJ, Elizalde Solis O, Zamilpa A, García Morales R, Pérez García MD, Jiménez Ferrer JE, Tortoriello J. Extraction of galphimines from <em>Galphimia glauca</em> with supercritical carbon dioxide. <em>Molecules</em>. 2020;25(3):477. <a href="https://doi.org/10.3390/molecules25030477" target="_blank" rel="noopener noreferrer">DOI: 10.3390/molecules25030477</a>.</li>
+        <li>Ortega AR, Pastor-Palacios G, Ortíz-Pastrana N, Ávila-Cabezas E, Toscano RA, Joseph-Nathan P, Morales-Jiménez J, Bautista E. Further galphimines from a new population of <em>Galphimia glauca</em>. <em>Phytochemistry</em>. 2020;169:112180. <a href="https://doi.org/10.1016/j.phytochem.2019.112180" target="_blank" rel="noopener noreferrer">DOI: 10.1016/j.phytochem.2019.112180</a>.</li>
+        <li>Rios MY, Ortega AR, Domínguez B, Déciga M, de la Rosa-Lugo V. Glaucacetalin E and galphimidin B from <em>Galphimia glauca</em> and their anxiolytic activity. <em>Journal of Ethnopharmacology</em>. 2020;259:112939. <a href="https://doi.org/10.1016/j.jep.2020.112939" target="_blank" rel="noopener noreferrer">DOI: 10.1016/j.jep.2020.112939</a>.</li>
+        <li>Sharma A, Angulo-Bejarano PI, Madariaga-Navarrete A, Oza G, Iqbal HMN, Cardoso-Taketa A, Villarreal ML. Multidisciplinary investigations on <em>Galphimia glauca</em>: A Mexican medicinal plant with pharmacological potential. <em>Molecules</em>. 2018;23(11):2985. <a href="https://doi.org/10.3390/molecules23112985" target="_blank" rel="noopener noreferrer">DOI: 10.3390/molecules23112985</a>.</li>
+        <li>Herrera-Arellano A, et al. Efficacy and tolerability of a standardized herbal product from <em>Galphimia glauca</em> on generalized anxiety disorder vs. lorazepam (4-week &amp; 15-week trials). <em>Planta Medica</em>. 2007;73(8):713–717 (<a href="https://doi.org/10.1055/s-2007-981539" target="_blank" rel="noopener noreferrer">DOI</a>) &amp; 2012;78(14):1529–1535 (<a href="https://doi.org/10.1055/s-0032-1315110" target="_blank" rel="noopener noreferrer">DOI</a>).</li>
+        <li>Romero-Cerecero O, et al. Therapeutic effectiveness of <em>Galphimia glauca</em> in social anxiety disorder (2018, <em>eCAM</em>, <a href="https://doi.org/10.1155/2018/1716939" target="_blank" rel="noopener noreferrer">10.1155/2018/1716939</a>) and Galphimine-B standardized extract vs. alprazolam in GAD (2019, <em>BioMed Res. Int.</em>, <a href="https://doi.org/10.1155/2019/1037036" target="_blank" rel="noopener noreferrer">10.1155/2019/1037036</a>).</li>
+        <li>Postel S, Wissler L, Johansson CA, et al. Quaternary glucocorticoid receptor structure highlights allosteric interdomain communication. <em>Nature Structural &amp; Molecular Biology</em>. 2023;30:286–295. <a href="https://doi.org/10.1038/s41594-022-00914-4" target="_blank" rel="noopener noreferrer">DOI: 10.1038/s41594-022-00914-4</a> · PDB: <code>7PRX</code>.</li>
+        <li>Li S. Network pharmacology evaluation method guidance—Draft. <em>World J. Tradit. Chin. Med.</em> 2021;7(1):146–154. <a href="https://doi.org/10.4103/wjtcm.wjtcm_11_21" target="_blank" rel="noopener noreferrer">DOI: 10.4103/wjtcm.wjtcm_11_21</a>.</li>
+        <li>Szklarczyk D, Kirsch R, Koutrouli M, et al. The STRING database in 2023: protein–protein association networks and functional enrichment analyses. <em>Nucleic Acids Research</em>. 2023;51(D1):D638–D646. <a href="https://doi.org/10.1093/nar/gkac1000" target="_blank" rel="noopener noreferrer">DOI: 10.1093/nar/gkac1000</a>.</li>
+        <li>Capuzzi SJ, Muratov EN, Tropsha A. Phantom PAINS: Problems with the utility of alerts for pan-assay interference compounds. <em>J. Chem. Inf. Model.</em> 2017;57(3):417–427. <a href="https://doi.org/10.1021/acs.jcim.6b00465" target="_blank" rel="noopener noreferrer">DOI: 10.1021/acs.jcim.6b00465</a>.</li>
+        <li>Daina A, Zoete V. A BOILED-Egg to predict gastrointestinal absorption and brain penetration of small molecules. <em>ChemMedChem</em>. 2016;11(11):1117–1121 (<a href="https://doi.org/10.1002/cmdc.201600182" target="_blank" rel="noopener noreferrer">DOI</a>) · Wager TT, et al. CNS MPO desirability. <em>ACS Chem. Neurosci.</em> 2016;7(6):767–775 (<a href="https://doi.org/10.1021/acschemneuro.6b00029" target="_blank" rel="noopener noreferrer">DOI</a>).</li>
+        <li>Eberhardt J, Santos-Martins D, Tillack AF, Forli S. AutoDock Vina 1.2.0. <em>J. Chem. Inf. Model.</em> 2021;61(8):3891–3898 (<a href="https://doi.org/10.1021/acs.jcim.1c00203" target="_blank" rel="noopener noreferrer">DOI</a>) · Bouysset C, Fiorucci S. ProLIF. <em>J. Cheminform.</em> 2021;13:72 (<a href="https://doi.org/10.1186/s13321-021-00548-6" target="_blank" rel="noopener noreferrer">DOI</a>).</li>
+        <li>Panossian A. Trends and pitfalls in the progress of network pharmacology research on natural products. <em>Pharmaceuticals</em>. 2025;18(4):538 (<a href="https://doi.org/10.3390/ph18040538" target="_blank" rel="noopener noreferrer">DOI</a>) · Terkimbi SD, et al. <em>F1000Research</em>. 2025;14:1384 (<a href="https://doi.org/10.12688/f1000research.173985.1" target="_blank" rel="noopener noreferrer">DOI</a>) · Zhai Y, et al. <em>Chinese Medicine</em>. 2025;20:8 (<a href="https://doi.org/10.1186/s13020-024-01056-z" target="_blank" rel="noopener noreferrer">DOI</a>).</li>
+      </ol>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 <strong>PhD Alejandro Hernández Herrera</strong> · <span data-i18n="footSub">Quimioinformática &amp; Bioinformática Estructural</span></span>
+      <span><a href="index.html" style="color:var(--teal);font-weight:600;" data-i18n="footBack">Volver al portafolio principal</a> · <a href="mailto:alexhdz3110@gmail.com">alexhdz3110@gmail.com</a></span>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Vista ampliada de figura">
+    <button type="button" class="lightbox-close" id="lbClose" aria-label="Cerrar">×</button>
+    <img id="lbImg" src="" alt="" />
+  </div>
+
+  <script>
+    const CHEM_TABLE = [
+      { id: "GG02", name: "Galphimine B (C6-H)", cohEs: "A · Triterpeno", cohEn: "A · Triterpene", cid: "127671", chembl: "CHEMBL523722", form: "C30H44O7", mw: "516.68", pt: "3.70 / 113.3", mpo: "2.19", pains: "0", ch37: "0" },
+      { id: "GG01", name: "Galphimine A (C6-OH)", cohEs: "A · Triterpeno", cohEn: "A · Triterpene", cid: "21578020", chembl: "CHEMBL522335", form: "C30H44O8", mw: "532.67", pt: "2.67 / 133.5", mpo: "2.66", pains: "0", ch37: "0" },
+      { id: "GG05", name: "Galphimine E (C6-OAc)", cohEs: "A · Triterpeno", cohEn: "A · Triterpene", cid: "21578019", chembl: "CHEMBL502176", form: "C32H46O9", mw: "574.71", pt: "3.24 / 139.6", mpo: "2.42", pains: "0", ch37: "0" },
+      { id: "GG03", name: "Galphimine C", cohEs: "A · Triterpeno", cohEn: "A · Triterpene", cid: "21578026", chembl: "—", form: "C30H44O7", mw: "516.68", pt: "3.70 / 113.3", mpo: "2.19", pains: "0", ch37: "N/A" },
+      { id: "GG06", name: "Galphimine F", cohEs: "A · Triterpeno", cohEn: "A · Triterpene", cid: "21578022", chembl: "CHEMBL517336", form: "C30H44O7", mw: "516.68", pt: "3.70 / 113.3", mpo: "2.19", pains: "0", ch37: "0" },
+      { id: "GG15", name: "Quercetin", cohEs: "B · Flavonoide (FHC)", cohEn: "B · Flavonoid (FHC)", cid: "5280343", chembl: "CHEMBL50", form: "C15H10O7", mw: "302.24", pt: "1.99 / 131.4", mpo: "4.00", pains: "1 (catecol)", ch37: "85" },
+      { id: "GG16", name: "Kaempferol", cohEs: "B · Flavonoide (FHC)", cohEn: "B · Flavonoid (FHC)", cid: "5280863", chembl: "CHEMBL150", form: "C15H10O6", mw: "286.24", pt: "2.28 / 111.1", mpo: "4.15", pains: "0", ch37: "33" },
+      { id: "GG17", name: "Gallic acid", cohEs: "B · Fenólico (FHC)", cohEn: "B · Phenolic (FHC)", cid: "370", chembl: "CHEMBL288114", form: "C7H6O5", mw: "170.12", pt: "0.50 / 98.0", mpo: "4.73", pains: "1 (pirogalol)", ch37: "15" },
+      { id: "GG21", name: "β-Sitosterol", cohEs: "C · Lipofílico GC-MS", cohEn: "C · GC-MS Lipophilic", cid: "222284", chembl: "CHEMBL221542", form: "C29H50O", mw: "414.72", pt: "8.02 / 20.2", mpo: "2.45", pains: "0", ch37: "1" },
+      { id: "GG26", name: "Hexadecanoic acid", cohEs: "C · Lipofílico (BBB)", cohEn: "C · Lipophilic (BBB)", cid: "985", chembl: "—", form: "C16H32O2", mw: "256.43", pt: "5.55 / 37.3", mpo: "3.70", pains: "0", ch37: "N/A" }
+    ];
+
+    const DOCK_COMPLEXES = [
+      {
+        key: "82H", file: "assets/pdb/7PRX_82H_native.pdb", resn: "82H", color: "#38bdf8",
+        pillEs: "82H (Control · 0.209 Å)", pillEn: "82H (Control · 0.209 Å)",
+        badge: "7PRX · 82H · 0.209 Å", lig: "Velsecorat (82H)", vina: "-14.55 kcal/mol", prolif: "Ref 11/11", polar: "RMSD 0.209 Å",
+        noteEs: "Control cristalográfico nativo (607 Da, modulador lineal no esteroideo). Redocking pose 1 = 0.209 Å recuperando Asn564 (2.92 Å), Gln642 (2.79 Å) y Gln570 (3.30 Å).",
+        noteEn: "Native crystal control (607 Da, extended non-steroidal modulator). Pose 1 redocking = 0.209 Å recovering Asn564 (2.92 Å), Gln642 (2.79 Å), and Gln570 (3.30 Å)."
+      },
+      {
+        key: "GLB", file: "assets/pdb/7PRX_GalphimineB.pdb", resn: "GLB", color: "#14b8a6",
+        pillEs: "Galphimina B (+0.76 · Refutada)", pillEn: "Galphimine B (+0.76 · Falsified)",
+        badge: "7PRX · GLB · +0.76 kcal/mol", lig: "Galphimine B", vina: "+0.76 kcal/mol", prolif: "#4 (0% dir.)", polar: "4 insat.",
+        noteEs: "Falsificación biofísica honesta: la jaula triterpénica 3D de G-B (516.7 Da) no cabe energéticamente en el bolsillo agonista rígido de 7PRX (+0.76 kcal/mol; 0 puentes H dirigidos; 4 átomos polares enterrados insatisfechos). G-A/G-E empeoran a +5.72/+5.88 kcal/mol.",
+        noteEn: "Honest biophysical falsification: G-B's rigid 3D triterpene cage (516.7 Da) suffers steric repulsion inside closed agonist 7PRX (+0.76 kcal/mol; 0 directed H-bonds; 4 buried unsatisfied polar atoms). C-6 oxygenated G-A/G-E worsen to +5.72/+5.88 kcal/mol."
+      },
+      {
+        key: "QUE", file: "assets/pdb/7PRX_Quercetin.pdb", resn: "QUE", color: "#f59e0b",
+        pillEs: "Quercetina (-9.44 · Vina #1)", pillEn: "Quercetin (-9.44 · Vina #1)",
+        badge: "7PRX · QUE · Vina #1 / ProLIF #3", lig: "Quercetin", vina: "-9.44 kcal/mol", prolif: "#3 (2.13%)", polar: "3 insat.",
+        noteEs: "Trampa flavonoide en docking rígido: su núcleo plano logra el mejor score Vina (-9.435 kcal/mol), pero ProLIF revela solo 2.13 % de cobertura polar dirigida (Phe623 π-stacking) y 3 polares enterrados insatisfechos, cayendo al puesto estructural #3.",
+        noteEn: "Flavonoid trap in rigid docking: planar quercetin achieves the top Vina score (-9.435 kcal/mol), yet ProLIF reveals only 2.13% directed polar coverage (Phe623 π-stacking) and 3 buried unsatisfied polar atoms, dropping to structural rank #3."
+      },
+      {
+        key: "GAL", file: "assets/pdb/7PRX_GallicAcid.pdb", resn: "GAL", color: "#a855f7",
+        pillEs: "Ácido gálico (-6.58 · ProLIF #1)", pillEn: "Gallic acid (-6.58 · ProLIF #1)",
+        badge: "7PRX · GAL · ProLIF #1 / Vina #3", lig: "Gallic acid", vina: "-6.58 kcal/mol", prolif: "#1 (6.38%)", polar: "0 insat.",
+        noteEs: "Inversión de ranking energía vs. estructura: pese a ser #3 en Vina (-6.580 kcal/mol), obtiene el puesto #1 en ProLIF 2.2.3 con 0 átomos polares insatisfechos y contactos específicos con Arg611, Gln570, Leu544 y Phe623.",
+        noteEn: "Energy vs. structure rank reversal: despite ranking #3 in Vina (-6.580 kcal/mol), gallic acid wins ProLIF 2.2.3 structural rank #1 with 0 buried unsatisfied polar atoms and directed contacts with Arg611, Gln570, Leu544, and Phe623."
+      }
+    ];
+
+    const I18N = {
+      es: {
+        brandSub: "Quimioinformática · Bioinformática Estructural",
+        navHome: "← Portafolio", navWhy: "Por qué G. glauca", navChem: "Quimioteca & ADME", navNet: "STRING & ORA", navDock: "Docking 7PRX (3D)", navScope: "Servicio Q1", navRefs: "Referencias", navCta: "Cotizar estudio",
+        heroEyebrow: "Caso Demostrativo Público · Farmacología de Redes Q1 & CADD",
+        heroTitle: "Auditoría Q1 de Farmacología de Redes y Falsificación Estructural en <em>Galphimia glauca</em>",
+        heroLead: "Cómo un protocolo reproducible anti-<em>desk-rejection</em> desarma los sesgos típicos en productos naturales —<strong>Flavonoid Centrality</strong>, asimetría en <strong>ChEMBL 37</strong>, inflación por <strong>textmining</strong> en STRING v12.0 y falsos positivos de acoplamiento rígido— integrando datos abiertos (<em>PLoS ONE</em> 2025), Open Targets (Ansiedad/TAG) y validación 3D en <strong>NR3C1 wild-type (PDB 7PRX)</strong> con AutoDock Vina 1.2.7 y ProLIF 2.2.3.",
+        kpi1Lbl: "Catálogo fitoquímico curado", kpi1Sub: "24 PubChem+RDKit · 9/9 galphiminas 0 PAINS",
+        kpi2Lbl: "Asimetría ChEMBL 37 (≤10 µM)", kpi2Sub: "5/5 galphiminas (0) vs. Quercetina (85 dianas)",
+        kpi3Lbl: "Colapso STRING sin textmining", kpi3Sub: "23 → 5 aristas en A2 · 55 → 9 (-83.6%) en AB",
+        kpi4Lbl: "Redocking NR3C1 (PDB 7PRX)", kpi4Sub: "Control neg. ProLIF = 0 · 9/9 galphiminas falsificadas",
+        epistemicNote: "<strong>Principio anti-salto causal (Li 2021 · Wu 2026):</strong> Una red PPI, una vía ORA o un score de docking jamás demuestran eficacia clínica ni sinergia. Este caso ilustra cómo nuestro servicio Q1 prioriza hipótesis falsables y reporta honestamente tanto las señales robustas como las falsificaciones estructurales.",
+        ctaDock: "Explorar Docking 3D (NR3C1)", ctaRepo: "Ver código y datos en GitHub ↗", ctaScope: "Demo vs. Consultoría Q1",
+        cyTitle: "Explorador Interactivo de Red C–T–P", btnPw: "Vías ORA", btnFit: "Ajustar",
+        btnCohA2: "Solo Galphiminas (A2 · 14)", btnCohAB: "+ Flavonoides (AB · Sesgo FHC)",
+        btnPpiAll: "STRING ≥0.4", btnPpiNoTm: "Sin Textmining", btnPpiPhys: "Física",
+        cyLoading: "Cargando grafo interactivo verificado (39 nodos · 142 aristas)...",
+        legGalph: "Galphiminas (Cohorte A)", legFlav: "Flavonoides / inyectados (FHC)", legTgt: "Dianas Ansiedad A2", legPw: "Vías ORA (n≥2)",
+        telNode: "Nodo / Escenario", telVis: "Nodos / PPI", telHub: "Hub / Evidencia", telMeta: "Métrica Clave",
+        cyDefaultNote: "Haz clic en cualquier compuesto, diana (p. ej. NR3C1 o PIK3R1) o vía para inspeccionar su origen, grado STRING y nivel de evidencia. Cambia a «+ Flavonoides» o «Sin Textmining» para ver el sesgo en tiempo real.",
+        sec1Eyebrow: "01 · Contexto Etnofarmacológico, Clínico y Paradojas SAR",
+        sec1Title: "Por qué <em>Galphimia glauca</em> es el caso de prueba ideal para Farmacología de Redes Q1",
+        sec1Lead: "Conocida en México como <em>calderona amarilla</em> o <em>árnica roja</em>, <em>G. glauca</em> Cav. (Malpighiaceae) combina respaldo clínico real en ansiedad (4 ensayos controlados y desarrollo institucional del IMSS), una relación estructura–actividad (SAR) experimental radical en el carbono C-6 de sus triterpenos y datos públicos recientes de farmacognosia en red (Cambero Acosta &amp; de Anda-Jáuregui, <em>PLoS ONE</em> 2025, <code>PMC12212526</code>) que permiten una re-auditoría abierta y verificable.",
+        c1Tag: "Evidencia Clínica y SFE-CO₂", c1Title: "4 ensayos clínicos en ansiedad y estandarización supercrítica",
+        c1Text: "Extractos estandarizados en <strong>Galphimina-B</strong> han mostrado reducciones de ansiedad comparables a lorazepam, sertralina y alprazolam en TAG y ansiedad social con menor somnolencia diurna (4.7 % vs. 22.2 %; Herrera-Arellano 2007/2012; Romero-Cerecero 2018/2019), sin equivaler aún a registro sanitario comercial confirmado. La extracción con <strong>CO₂ supercrítico</strong> (Verónico Sánchez 2020) enriquece G-B <strong>2.78×</strong> (19.5 ± 5.2 mg/g; 86.1 % área de galphiminas) frente al extracto metanólico (7.01 mg/g).",
+        c2Tag: "Interruptor SAR en C-6", c2Title: "Un solo oxígeno en C-6 invierte SNC vs. antiinflamación",
+        c2Text: "En modelos <em>in vivo</em>, <strong>Galphimina-B</strong> (C-6 desoxi <code>-H</code>) modula neuronas dopaminérgicas en VTA/NMDA y potencia la catalepsia por haloperidol, pero es <strong>inactiva</strong> en edema por TPA (17.0 %). Inversamente, <strong>Galphimina-A</strong> (<code>C-6 -OH</code>) y <strong>Galphimina-E</strong> (<code>C-6 -OAc</code>) son potentes antiinflamatorios (<code>DE₅₀ = 0.81</code> y <code>0.31 mg/oreja</code>, <code>Emax &gt; 90 %</code>) y antagonizan la catalepsia (González-Cortazar 2014; Santillán-Urquiza 2018). Las herramientas 2D ignoran esta estereoquímica fina.",
+        c3Tag: "Re-Auditoría de Datos Abiertos", c3Title: "Qué añade un protocolo Q1 sobre un análisis convencional",
+        c3Text: "Al auditar los archivos abiertos de Cambero Acosta (2025), verificamos tres puntos críticos: (1) las probabilidades en SwissTargetPrediction tienen techo en <code>0.1422</code> (con <code>0</code> hits ≥ 0.10 para G-G/G-I); (2) su TSV de STRING utilizó <code>combined_score ≥ 0.150</code> (mediana <code>0.269</code>) sin cruce con diseasoma de ansiedad; y (3) no contrastó el impacto de flavonoides ubicuos (quercetina/kaempferol) co-presentes en extractos de <em>G. glauca</em>.",
+        sec2Eyebrow: "02 · Etapas 1–2 · Quimioteca Analítica, Espacio Químico y ChEMBL 37",
+        sec2Title: "Por qué los filtros rígidos eliminan a las galphiminas y preservan flavonoides con alertas PAINS",
+        sec2Lead: "Curamos <strong>34 fitoquímicos documentados</strong> en tres cohortes analíticas reales: <strong>24 estructuras verificadas en PubChem + RDKit</strong> (9 galphiminas A–I, 6 fenólicos/flavonoides y 9 lipofílicos GC-MS) y <strong>10 análogos recientes/complejos</strong> (incluyendo G-J, G-K, G-L, galphimidina B, glaucacetalina E y flavonoles galoilados) conservados transparentemente como no indexados sin inventar SMILES.",
+        fig1Cap: "<strong>Figura 1.</strong> (A) Espacio químico BOILED-Egg (Daina &amp; Zoete 2016) con vector SAR en C-6: la desoxigenación de <code>Galphimina-A</code> (<code>TPSA 133.5 Å²</code>, <code>cLogP 2.67</code>) a <code>Galphimina-B</code> (<code>TPSA 113.3 Å²</code>, <code>cLogP 3.70</code>) reduce el TPSA en <strong>20.23 Å²</strong> y eleva la lipofilia en <strong>+1.03</strong>, favoreciendo su exposición en SNC junto a la matriz lipofílica (ácido palmítico en zona BBB). (B) Un filtro rígido de cero violaciones (<code>MW ≤ 500 Da</code> + <code>CNS MPO ≥ 4.0</code>) retiene únicamente <code>4</code> fenólicos ubicuos (<code>3</code> con alerta PAINS catecol/pirogalol) y descarta al <strong>100 % de las galphiminas</strong> (<code>MW 516.7–574.7 Da</code>, <code>0</code> alertas PAINS). (C) Asimetría real en <strong>ChEMBL 37</strong> (bioensayos humanos sin censura <code>≤ 10 µM</code>): <code>5/5</code> galphiminas indexadas tienen <strong>0</strong> dianas experimentales frente a <code>85</code> de quercetina y <code>33</code> de kaempferol.",
+        figGridCap: "<strong>Estructuras 2D verificadas (RDKit / estilo ACS 1996):</strong> Contraste visual directo del sustituyente en C-6 del anillo B entre <code>Galphimina A (C6-OH)</code>, <code>Galphimina B (C6-H)</code> y <code>Galphimina E (C6-OAc)</code> frente a los flavonoides/fenólicos ubicuos confirmados en hojas de <em>G. glauca</em> (<code>Quercetina</code>, <code>Kaempferol</code> y <code>Ácido gálico</code>).",
+        thComp: "Compuesto", thCoh: "Cohorte", thForm: "Fórmula", thChembl: "Dianas ChEMBL 37",
+        sec3Eyebrow: "03 · Etapas 3–7 · Open Targets, STRING v12.0 Sin Textmining y ORA Génico",
+        sec3Title: "Cómo los flavonoides secuestran la topología y el textmining infla el 78–84 % de la red",
+        sec3Lead: "Cruzamos las dianas predichas de galphiminas (<code>Prob ≥ 0.10</code>, separando complejos multisubunidad) contra el diseasoma clínico curado de <strong>Ansiedad / TAG en Open Targets</strong> (<code>MONDO_0005618 ≥ 0.10 ∪ MONDO_0001942 ≥ 0.05</code>, <code>N = 622</code>), obteniendo <strong>14 dianas enriquecidas (<code>FE = 2.73×</code>, <code>p = 6.63 × 10⁻⁴</code>)</strong>. Al mezclar los fenólicos ubicuos (<code>ChEMBL 37</code>), se inyectan <strong>8 dianas externas (<code>34.8 %</code>, Jaccard = 0.609)</strong> y <strong><code>PIK3R1</code></strong> (exclusivo de quercetina) asciende al <strong>hub #1</strong> en alta confianza y sin textmining.",
+        fig2Cap: "<strong>Figura 2.</strong> (A) Análisis de sensibilidad en <strong>STRING v12.0</strong> (<code>Homo sapiens</code>, <code>add_nodes = 0</code>): recalcular el score bayesiano sin <code>textmining</code> (error máx. fórmula = <code>0.00091</code>) reduce la red funcional en <strong>-78.3 %</strong> (<code>23 → 5</code> en A2) y <strong>-83.6 %</strong> (<code>55 → 9</code> en AB), e incluso <code>3/7</code> aristas de la subred física de A2 dependen exclusivamente de minería de texto (<code>7 → 4</code>). (B) Demostración empírica de <em>Flavonoid Centrality</em> (Diao et al., 2026): las barras rojas muestran dianas inyectadas exclusivamente por flavonoides (<code>MAOA</code>, <code>PIK3R1</code>, <code>SNCA</code>, <code>DRD4</code>). (C) Enriquecimiento ORA <strong>estrictamente a nivel génico</strong> (<code>n ≥ 2</code> genes, <code>FDR &lt; 0.05</code>): elimina el artefacto de multiplicidad de entidades de Reactome v99 (donde 2 genes <code>NR3C1/PGR</code> inflaron artificialmente <code>FDR = 2.46e-14</code> frente al valor génico real <code>0.0394</code>) y destaca <code>hsa04080 Neuroactive ligand-receptor interaction</code> (<code>FDR = 1.2e-5</code>, incluye <code>NR3C1</code>) y <code>GO:0007610 Behavior</code> (<code>7</code> genes, <code>FDR = 5.7e-5</code>).",
+        thScen: "Escenario STRING v12.0 (taxid 9606, add_nodes = 0)", thNodes: "Nodos", thEdges: "Aristas", thIso: "Aislados", thDens: "Densidad", thTop: "Top 5 por Grado",
+        sec4Eyebrow: "04 · Etapa 8 · Validación Estructural (AutoDock Vina 1.2.7 + Meeko + ProLIF 2.2.3)",
+        sec4Title: "Falsificación biofísica en <code>NR3C1</code> wild-type (<code>PDB 7PRX</code>): cuando la física 3D refuta la similitud 2D",
+        sec4Lead: "Seleccionamos el <strong>Receptor de Glucocorticoides humano wild-type (<code>NR3C1</code>, <code>P04150</code>, <code>PDB 7PRX</code>, 2.20 Å, 0 mutaciones</strong> frente a 7 mutaciones ingenierizadas en <code>4P6W</code>) por ser la diana de mayor probabilidad de galphiminas (<code>9/9</code>, <code>Prob 0.1422</code>), específica sin flavonoides y presente en <code>hsa04080</code>. Aunque el redocking de velsecorat (<code>82H</code>, 607 Da) validó con <strong><code>RMSD = 0.209 Å</code> (<code>-14.554 kcal/mol</code>)</strong>, el acoplamiento rígido <strong>refutó la unión ortostérica de las 9/9 galphiminas</strong> (<code>+0.761</code> a <code>+6.109 kcal/mol</code>), exponiendo además la trampa energética de los flavonoides planos y su inversión de rango en ProLIF.",
+        lab3dTitle: "Bolsillo 3D Validado · NR3C1 (7PRX)", btnZoom: "Zoom bolsillo", btnFull: "Proteína", btnSurf: "Superficie", btnSpin: "Rotar",
+        mol3dLoading: "Cargando complejo cristalográfico verificado PDB 7PRX...", dtLig: "Ligando", dtPolar: "Polares Insat.",
+        thLig: "Ligando (NR3C1_7PRX)", thEr: "Rank Vina", thSr: "Rank ProLIF", thUnsat: "Polares Insat.", thStat: "Evaluación",
+        dockTakeaway: "<strong>¿Por qué esta falsificación es oro científico?</strong> Muestra que nuestro servicio <em>nunca maquilla poses</em>: el bolsillo agonista cerrado de <code>7PRX</code> aloja a <code>82H</code> (lineal, 607 Da), pero rechaza la jaula 3D globular de las galphiminas (<code>Fsp³ ≈ 0.78</code>) con un salto estérico de <code>+5.0 kcal/mol</code> al oxigenar C-6. Además, exhibe la <strong>divergencia entre energía Vina y calidad estructural ProLIF</strong> (<code>control negativo +1000 Å = 0 contactos</code>; *G-D y G-H presentan 1 centro quiral no definido en PubChem, señalado en manifiesto).",
+        fig3Cap: "<strong>Figura 3.</strong> (A) Espectro energético en <code>AutoDock Vina 1.2.7</code> sobre <code>NR3C1_7PRX</code>: el control nativo <code>82H</code> alcanza <code>-14.55 kcal/mol</code> (<code>RMSD = 0.209 Å</code>) y los flavonoides planos <code>-9.44 / -9.26 kcal/mol</code>, mientras las 9 galphiminas sufren repulsión estérica rígida (<code>+0.76</code> a <code>+6.11 kcal/mol</code>) con gradiente claro en C-6. (B) Inversión de ranking en <strong>ProLIF 2.2.3</strong>: <code>Ácido gálico</code> (Vina #3) obtiene el <strong>#1 estructural</strong> (<code>0</code> polares insatisfechos, <code>6.38 %</code> cobertura polar dirigida) superando a <code>Quercetina</code> (Vina #1, <code>3</code> polares insatisfechos). (C) Frecuencia de contactos específicos y no-VdW en el bolsillo (<code>Phe623</code>, <code>Gln570</code>, <code>Arg611</code>, <code>Met604</code>).",
+        sec5Eyebrow: "05 · Auditoría Adversaria Q1 y Alcance del Servicio de Consultoría",
+        sec5Title: "Demostración ligera en esta página vs. Servicio Completo de Consultoría en Farmacología de Redes Q1/Q2",
+        sec5Lead: "Este caso demostrativo fue auditado por un módulo revisor adversario independiente (<code>np-q1-reviewer</code>) que detectó y corrigió en tiempo real la versión de <code>ChEMBL 37</code>, relaciones censuradas <code>&gt;</code>, la inflación de entidades de Reactome v99 y el <code>textmining</code> dentro de la subred física STRING. En consultorías contratadas para artículos originales o tesis, escalamos esta misma arquitectura auditable al proyecto completo del cliente:",
+        scCol1: "Capa Analítica", scCol2: "Ejecutado en esta Demo (<em>G. glauca</em>)", scCol3: "Servicio Completo de Consultoría Q1/Q2",
+        scR1: "1. Quimioteca y ADMET", scR1d: "34 fitoquímicos bibliográficos (24 verificados PubChem+RDKit), CNS MPO, BOILED-Egg y auditoría PAINS equilibrada.", scR1f: "Curación directa sobre el <strong>perfil LC-MS/HPLC/RMN del cliente</strong>, ADMET consenso multi-motor (RDKit + ADMETlab 3.0 + Deep-PK), enumeración estereoquímica completa y análisis de metabolitos plasmáticos / fase II.",
+        scR2: "2. Dianas y Diseasoma", scR2d: "Re-auditoría SwissTargetPrediction (<em>PLoS ONE</em> 2025) + <code>ChEMBL 37</code> sin censura + Open Targets Ansiedad/TAG (<code>N = 622</code>).", scR2f: "Integración multi-fuente (ChEMBL, BindingDB, Open Targets, GeneCards, TTD, GEO/RNA-Seq DEGs), control explícito de <em>Flavonoid Centrality</em> y sensibilidad multi-corte hipergeométrica.",
+        scR3: "3. Redes PPI y ORA", scR3d: "STRING v12.0 (0.4/0.7/0.9, bayesiano sin <code>textmining</code>, física sin TM), ORA génico (<code>n ≥ 2</code>) y grafo <code>Cytoscape.js</code>.", scR3f: "Topología reproducible NetworkX/Cytoscape + módulos + ORA/GSEA con <strong>sensibilidad de universo de fondo tisular</strong>, mapas de redundancia Jaccard y redes heterogéneas multicapa listas para revista.",
+        scR4: "4. Validación CADD 3D", scR4d: "1 diana <em>holo</em> validada (<code>NR3C1</code>, <code>7PRX</code>, redocking <code>0.209 Å</code>) + 12 ligandos + <strong>ProLIF 2.2.3</strong> + control negativo <code>+1000 Å</code>.", scR4f: "<strong>Docking multi-diana</strong> (p. ej. <code>PTGS2</code>, <code>PRKCA</code>, conformaciones antagonistas/<em>induced-fit</em>), controles positivos clínicos + <em>decoys</em>, huellas ProLIF, renderizado PyMOL 300 dpi y <strong>Dinámica Molecular multirréplica (estándar JCIM, ≥ 3 réplicas)</strong>.",
+        scR5: "5. Auditoría Q1 y Citas", scR5d: "Reporte adversario 7 dimensiones (Li 2021), <code>24/24</code> citas verificadas (CrossRef/OpenAlex) y <code>manifest_sha256</code>.", scR5f: "Borrador completo de Métodos/Resultados/Limitaciones calibrado por revista objetivo, paquete FAIR/Zenodo, declaración ética de IA (COPE/ICMJE) y acompañamiento en ronda de revisores.",
+        ctaBannerTitle: "¿Desarrollas un artículo de Farmacología de Redes o Productos Naturales rumbo a revistas Q1/Q2?",
+        ctaBannerDesc: "Colaboro con grupos de etnofarmacología, fitoquímica, farmacología experimental y posgrado para transformar perfiles químicos en estudios reproducibles, blindados contra rechazo editorial y con validación estructural 3D real.",
+        ctaBtn1: "Solicitar cotización",
+        refEyebrow: "06 · Trazabilidad SHA-256 y Referencias 100 % Verificadas (CrossRef / OpenAlex)",
+        refTitle: "Fuentes primarias y bibliografía clave auditada (24/24)",
+        refNote: "Datos primarios obtenidos directamente de <strong>PubChem</strong>, <strong>ChEMBL 37</strong>, <strong>Open Targets Platform</strong>, <strong>STRING v12.0</strong>, <strong>Reactome v99</strong>, <strong>RCSB PDB</strong> (<code>7PRX</code>) y el repositorio abierto de Cambero Acosta &amp; de Anda-Jáuregui (2025, <code>PMC12212526</code>). Checksums criptográficos en <a href='manifest_sha256_galphimia.json' style='color:var(--teal);text-decoration:underline;'><code>manifest_sha256_galphimia.json</code></a>.",
+        footSub: "Quimioinformática & Bioinformática Estructural", footBack: "Volver al portafolio principal"
+      },
+      en: {
+        brandSub: "Cheminformatics · Structural Bioinformatics",
+        navHome: "← Portfolio", navWhy: "Why G. glauca", navChem: "Library & ADME", navNet: "STRING & ORA", navDock: "7PRX Docking (3D)", navScope: "Q1 Service", navRefs: "References", navCta: "Request Quote",
+        heroEyebrow: "Public Demo Case · Q1 Network Pharmacology & Structural CADD",
+        heroTitle: "Q1 Network Pharmacology Audit & Structural Falsification in <em>Galphimia glauca</em>",
+        heroLead: "How an anti-desk-rejection reproducible pipeline exposes classic natural-product pitfalls —<strong>Flavonoid Centrality</strong>, <strong>ChEMBL 37</strong> annotation asymmetry, STRING v12.0 <strong>textmining inflation</strong>, and rigid-docking traps— combining open datasets (<em>PLoS ONE</em> 2025), Open Targets Anxiety/GAD, and 3D validation on <strong>wild-type NR3C1 (PDB 7PRX)</strong> with AutoDock Vina 1.2.7 and ProLIF 2.2.3.",
+        kpi1Lbl: "Curated phytochemical catalog", kpi1Sub: "24 PubChem+RDKit · 9/9 galphimines 0 PAINS",
+        kpi2Lbl: "ChEMBL 37 asymmetry (≤10 µM)", kpi2Sub: "5/5 galphimines (0) vs. Quercetin (85 targets)",
+        kpi3Lbl: "STRING collapse w/o textmining", kpi3Sub: "23 → 5 edges in A2 · 55 → 9 (-83.6%) in AB",
+        kpi4Lbl: "NR3C1 redocking (PDB 7PRX)", kpi4Sub: "ProLIF neg. control = 0 · 9/9 galphimines falsified",
+        epistemicNote: "<strong>Anti-overclaiming rule (Li 2021 · Wu 2026):</strong> Neither a PPI graph, ORA term, nor docking score proves clinical efficacy or synergy. This showcase demonstrates how our Q1 workflow prioritizes falsifiable hypotheses and transparently reports structural falsifications.",
+        ctaDock: "Explore 3D Docking (NR3C1)", ctaRepo: "View Code & Data on GitHub ↗", ctaScope: "Demo vs. Q1 Consulting",
+        cyTitle: "Interactive C–T–P Network Explorer", btnPw: "ORA Pathways", btnFit: "Fit view",
+        btnCohA2: "Galphimines Only (A2 · 14)", btnCohAB: "+ Flavonoids (AB · FHC Bias)",
+        btnPpiAll: "STRING ≥0.4", btnPpiNoTm: "No Textmining", btnPpiPhys: "Physical",
+        cyLoading: "Loading verified interactive network (39 nodes · 142 edges)...",
+        legGalph: "Galphimines (Cohort A)", legFlav: "Flavonoids / injected (FHC)", legTgt: "Anxiety Targets A2", legPw: "ORA Pathways (n≥2)",
+        telNode: "Node / Scenario", telVis: "Nodes / PPI", telHub: "Hub / Evidence", telMeta: "Key Metric",
+        cyDefaultNote: "Click any compound, target (e.g., NR3C1 or PIK3R1), or pathway to inspect its origin, STRING degree, and evidence level. Toggle «+ Flavonoids» or «No Textmining» to observe bias in real time.",
+        sec1Eyebrow: "01 · Ethnopharmacological Context, Clinical Evidence & SAR Paradoxes",
+        sec1Title: "Why <em>Galphimia glauca</em> is the ideal benchmark for Q1 Network Pharmacology",
+        sec1Lead: "Known in Mexico as <em>calderona amarilla</em>, <em>G. glauca</em> Cav. (Malpighiaceae) combines real clinical anxiety trials (4 prior RCTs and institutional IMSS development), a dramatic experimental C-6 structure–activity switch in its nor-seco-friedelane triterpenes, and open-access network pharmacognosy tables (Cambero Acosta &amp; de Anda-Jáuregui, <em>PLoS ONE</em> 2025, <code>PMC12212526</code>) enabling transparent secondary auditing.",
+        c1Tag: "Clinical Trials & SFE-CO₂", c1Title: "4 clinical anxiety trials & supercritical standardization",
+        c1Text: "<strong>Galphimine-B</strong> standardized extracts achieved anxiety reductions comparable to lorazepam, sertraline, and alprazolam in GAD and social anxiety with lower daytime sleepiness (4.7% vs. 22.2%; Herrera-Arellano 2007/2012; Romero-Cerecero 2018/2019), without yet holding confirmed commercial marketing authorization. <strong>Supercritical CO₂</strong> extraction (Verónico Sánchez 2020) enriches G-B <strong>2.78×</strong> (19.5 ± 5.2 mg/g; 86.1% galphimine peak area) over methanol maceration (7.01 mg/g).",
+        c2Tag: "C-6 SAR Switch", c2Title: "A single C-6 oxygen flips CNS vs. anti-inflammatory activity",
+        c2Text: "<em>In vivo</em>, <strong>Galphimine-B</strong> (C-6 deoxy <code>-H</code>) modulates VTA dopaminergic/NMDA firing and potentiates haloperidol catalepsy, yet is <strong>inactive</strong> in TPA ear edema (17.0%). Conversely, <strong>Galphimine-A</strong> (<code>C-6 -OH</code>) and <strong>Galphimine-E</strong> (<code>C-6 -OAc</code>) are potent topical anti-inflammatories (<code>ED₅₀ = 0.81</code> &amp; <code>0.31 mg/ear</code>, <code>Emax &gt; 90%</code>) and antagonize catalepsy (González-Cortazar 2014; Santillán-Urquiza 2018). 2D tools miss this stereochemical switch.",
+        c3Tag: "Open-Data Re-Audit", c3Title: "What a Q1 protocol adds over standard network analyses",
+        c3Text: "Direct inspection of Cambero Acosta (2025) open files revealed three crucial findings: (1) SwissTargetPrediction probabilities cap at <code>0.1422</code> (<code>0</code> hits ≥ 0.10 for G-G/G-I); (2) their STRING TSV used <code>combined_score ≥ 0.150</code> (median <code>0.269</code>) without an anxiety diseasome filter; and (3) ubiquitous co-occurring flavonoids (quercetin/kaempferol) were not contrasted.",
+        sec2Eyebrow: "02 · Stages 1–2 · Analytical Library, Chemical Space & ChEMBL 37",
+        sec2Title: "Why rigid filters eliminate all galphimines while retaining PAINS-flagged flavonoids",
+        sec2Lead: "We curated <strong>34 documented phytochemicals</strong> across three analytical cohorts: <strong>24 verified PubChem + RDKit structures</strong> (9 galphimines A–I, 6 phenolics/flavonoids, and 9 GC-MS lipophilics) plus <strong>10 recent/acylated analogues</strong> (G-J, G-K, G-L, galphimidin B, glaucacetalin E, galloyl flavonols) transparently retained as unindexed without fabricating SMILES.",
+        fig1Cap: "<strong>Figure 1.</strong> (A) BOILED-Egg chemical space (Daina &amp; Zoete 2016) highlighting the C-6 SAR vector: deoxygenating <code>Galphimine-A</code> (<code>TPSA 133.5 Å²</code>, <code>cLogP 2.67</code>) to <code>Galphimine-B</code> (<code>TPSA 113.3 Å²</code>, <code>cLogP 3.70</code>) cuts TPSA by <strong>20.23 Å²</strong> and increases cLogP by <strong>+1.03</strong>, explaining CNS preference alongside lipophilic co-constituents (palmitic acid in BBB yolk). (B) A strict zero-violation filter (<code>MW ≤ 500 Da</code> + <code>CNS MPO ≥ 4.0</code>) retains only <code>4</code> ubiquitous phenolics (<code>3</code> carrying catechol/pyrogallol PAINS alerts) while discarding <strong>100% of galphimines</strong> (<code>MW 516.7–574.7 Da</code>, <code>0</code> PAINS). (C) Empirical <strong>ChEMBL 37</strong> asymmetry (uncensored human bioassays <code>≤ 10 µM</code>): <code>5/5</code> indexed galphimines have <strong>0</strong> experimental targets vs. <code>85</code> for quercetin and <code>33</code> for kaempferol.",
+        figGridCap: "<strong>Verified 2D Depictions (RDKit / ACS 1996 style):</strong> Direct comparison of the B-ring C-6 substituent across <code>Galphimine A (C6-OH)</code>, <code>Galphimine B (C6-H)</code>, and <code>Galphimine E (C6-OAc)</code> alongside ubiquitous phenolics confirmed in <em>G. glauca</em> leaves (<code>Quercetin</code>, <code>Kaempferol</code>, and <code>Gallic acid</code>).",
+        thComp: "Compound", thCoh: "Cohort", thForm: "Formula", thChembl: "ChEMBL 37 Targets",
+        sec3Eyebrow: "03 · Stages 3–7 · Open Targets, Textmining-Free STRING v12.0 & Gene-Level ORA",
+        sec3Title: "How flavonoids hijack hub topology and textmining inflates 78–84% of edges",
+        sec3Lead: "Intersecting specific galphimine predictions (<code>Prob ≥ 0.10</code>, separating multi-subunit complexes) with the curated <strong>Open Targets Anxiety/GAD diseasome</strong> (<code>MONDO_0005618 ≥ 0.10 ∪ MONDO_0001942 ≥ 0.05</code>, <code>N = 622</code>) yields <strong>14 enriched targets (<code>FE = 2.73×</code>, <code>p = 6.63 × 10⁻⁴</code>)</strong>. Mixing ubiquitous phenolics (<code>ChEMBL 37</code>) injects <strong>8 flavonoid-only targets (<code>34.8%</code>, Jaccard = 0.609)</strong> and promotes quercetin-only <strong><code>PIK3R1</code></strong> to <strong>#1 hub</strong> at high confidence and without textmining.",
+        fig2Cap: "<strong>Figure 2.</strong> (A) <strong>STRING v12.0</strong> sensitivity (<code>Homo sapiens</code>, <code>add_nodes = 0</code>): Bayesian recalculation without <code>textmining</code> (max formula error = <code>0.00091</code>) removes <strong>78.3%</strong> of functional edges in A2 (<code>23 → 5</code>) and <strong>83.6%</strong> in AB (<code>55 → 9</code>); even <code>3/7</code> edges in the STRING physical subnetwork rely solely on textmining (<code>7 → 4</code>). (B) Empirical <em>Flavonoid Centrality</em> (Diao et al., 2026): red bars indicate flavonoid-injected targets (<code>MAOA</code>, <code>PIK3R1</code>, <code>SNCA</code>, <code>DRD4</code>). (C) Strictly <strong>gene-level ORA</strong> (<code>n ≥ 2</code> genes, <code>FDR &lt; 0.05</code>): corrects Reactome v99 entity-multiplicity inflation (where 2 genes <code>NR3C1/PGR</code> inflated <code>FDR = 2.46e-14</code> vs. true gene-level <code>0.0394</code>), highlighting <code>hsa04080 Neuroactive ligand-receptor interaction</code> (<code>FDR = 1.2e-5</code>, including <code>NR3C1</code>) and <code>GO:0007610 Behavior</code> (<code>7</code> genes, <code>FDR = 5.7e-5</code>).",
+        thScen: "STRING v12.0 Scenario (taxid 9606, add_nodes = 0)", thNodes: "Nodes", thEdges: "Edges", thIso: "Isolated", thDens: "Density", thTop: "Top 5 by Degree",
+        sec4Eyebrow: "04 · Stage 8 · Structural Validation (AutoDock Vina 1.2.7 + Meeko + ProLIF 2.2.3)",
+        sec4Title: "Biophysical falsification in wild-type <code>NR3C1</code> (<code>PDB 7PRX</code>): when 3D physics refutes 2D similarity",
+        sec4Lead: "We selected wild-type human <strong>Glucocorticoid Receptor (<code>NR3C1</code>, <code>P04150</code>, <code>PDB 7PRX</code>, 2.20 Å, 0 engineered mutations</strong> vs. 7 in <code>4P6W</code>) as the top galphimine-specific hub (<code>9/9</code> compounds, <code>Prob 0.1422</code>, present in <code>hsa04080</code>). While native velsecorat (<code>82H</code>, 607 Da) redocked cleanly at <strong><code>RMSD = 0.209 Å</code> (<code>-14.554 kcal/mol</code>)</strong>, rigid-receptor docking <strong>falsified orthosteric binding for all 9/9 galphimines</strong> (<code>+0.761</code> to <code>+6.109 kcal/mol</code>) while exposing planar flavonoid scoring traps and ProLIF structural rank reversal.",
+        lab3dTitle: "Validated 3D Pocket · NR3C1 (7PRX)", btnZoom: "Zoom pocket", btnFull: "Protein", btnSurf: "Surface", btnSpin: "Spin",
+        mol3dLoading: "Loading verified crystal complex PDB 7PRX...", dtLig: "Ligand", dtPolar: "Unsat. Polar",
+        thLig: "Ligand (NR3C1_7PRX)", thEr: "Vina Rank", thSr: "ProLIF Rank", thUnsat: "Unsat. Polar", thStat: "Assessment",
+        dockTakeaway: "<strong>Why this falsification is scientific gold:</strong> It demonstrates we <em>never cherry-pick poses</em>: closed agonist <code>7PRX</code> accommodates extended <code>82H</code> (607 Da) but sterically rejects globular 3D galphimines (<code>Fsp³ ≈ 0.78</code>) with a <code>+5.0 kcal/mol</code> C-6 oxygenation penalty. It also exposes <strong>Vina energy vs. ProLIF structural rank divergence</strong> (<code>+1000 Å negative control = 0 contacts</code>; *G-D &amp; G-H carry 1 undefined PubChem stereocenter flagged in manifest).",
+        fig3Cap: "<strong>Figure 3.</strong> (A) <code>AutoDock Vina 1.2.7</code> energy profile in <code>NR3C1_7PRX</code>: native control <code>82H</code> scores <code>-14.55 kcal/mol</code> (<code>RMSD = 0.209 Å</code>) and planar flavonoids reach <code>-9.44 / -9.26 kcal/mol</code>, whereas all 9 galphimines experience rigid steric repulsion (<code>+0.76</code> to <code>+6.11 kcal/mol</code>) with a C-6 cliff. (B) <strong>ProLIF 2.2.3</strong> rank reversal: <code>Gallic acid</code> (Vina #3) achieves <strong>structural #1</strong> (<code>0</code> buried unsatisfied polar atoms, <code>6.38%</code> directed polar coverage), outranking <code>Quercetin</code> (Vina #1, <code>3</code> unsatisfied polar atoms). (C) Pocket contact profile (<code>Phe623</code>, <code>Gln570</code>, <code>Arg611</code>, <code>Met604</code>).",
+        sec5Eyebrow: "05 · Adversarial Q1 Audit & Consulting Service Scope",
+        sec5Title: "Lean Demo on this Page vs. Full Q1/Q2 Network Pharmacology Consulting Service",
+        sec5Lead: "This showcase underwent independent adversarial review (<code>np-q1-reviewer</code>), catching and remediating <code>ChEMBL 37</code> version tracking, censored <code>&gt;</code> bioassays, Reactome v99 entity multiplicity, and textmining inside STRING's physical subnetwork in real time. For commissioned manuscripts and theses, we deploy the full auditable architecture:",
+        scCol1: "Analytical Layer", scCol2: "Executed in this Demo (<em>G. glauca</em>)", scCol3: "Full Q1/Q2 Consulting Service",
+        scR1: "1. Library & ADMET", scR1d: "34 literature phytochemicals (24 verified PubChem+RDKit), CNS MPO, BOILED-Egg & balanced PAINS audit.", scR1f: "Direct curation from the <strong>client's LC-MS/HPLC/NMR extract profile</strong>, dual-engine ADMET consensus (RDKit + ADMETlab 3.0 + Deep-PK), full stereoisomer enumeration & Phase II metabolite profiling.",
+        scR2: "2. Targets & Diseasome", scR2d: "SwissTargetPrediction re-audit (<em>PLoS ONE</em> 2025) + uncensored <code>ChEMBL 37</code> + Open Targets Anxiety/GAD (<code>N = 622</code>).", scR2f: "Multi-database integration (ChEMBL, BindingDB, Open Targets, GeneCards, TTD, GEO/RNA-Seq DEGs), explicit <em>Flavonoid Centrality</em> controls & multi-threshold hypergeometric sensitivity.",
+        scR3: "3. PPI & ORA Networks", scR3d: "STRING v12.0 (0.4/0.7/0.9, Bayesian no-<code>textmining</code>, no-TM physical), gene-level ORA (<code>n ≥ 2</code>) & <code>Cytoscape.js</code>.", scR3f: "Reproducible NetworkX/Cytoscape topology + communities + ORA/GSEA with <strong>tissue-specific background sensitivity</strong>, Jaccard redundancy maps & publication-ready C–T–P graphs.",
+        scR4: "4. 3D CADD Validation", scR4d: "1 validated <em>holo</em> target (<code>NR3C1</code>, <code>7PRX</code>, redocking <code>0.209 Å</code>) + 12 ligands + <strong>ProLIF 2.2.3</strong> + <code>+1000 Å</code> neg. control.", scR4f: "<strong>Multi-target docking</strong> (e.g., <code>PTGS2</code>, <code>PRKCA</code>, antagonist/<em>induced-fit</em> states), clinical positive controls + decoys, ProLIF fingerprints, 300-dpi PyMOL renders & <strong>multi-replica MD (JCIM ≥ 3 replicas)</strong>.",
+        scR5: "5. Q1 Audit & Citations", scR5d: "7-dimension adversarial audit (Li 2021), <code>24/24</code> verified citations (CrossRef/OpenAlex) & <code>manifest_sha256</code>.", scR5f: "Journal-calibrated Methods/Results/Limitations draft, Zenodo FAIR package, COPE/ICMJE AI transparency statement & peer-review rebuttal support.",
+        ctaBannerTitle: "Preparing a Network Pharmacology or Natural Products manuscript for Q1/Q2 journals?",
+        ctaBannerDesc: "I partner with ethnopharmacology, phytochemistry, pharmacology, and biotech teams to turn chemical profiles into reproducible, peer-review-proof computational studies with honest 3D structural validation.",
+        ctaBtn1: "Request a quote",
+        refEyebrow: "06 · SHA-256 Traceability & 100% Verified References (CrossRef / OpenAlex)",
+        refTitle: "Primary data sources & audited key bibliography (24/24)",
+        refNote: "Primary data retrieved directly from <strong>PubChem</strong>, <strong>ChEMBL 37</strong>, <strong>Open Targets Platform</strong>, <strong>STRING v12.0</strong>, <strong>Reactome v99</strong>, <strong>RCSB PDB</strong> (<code>7PRX</code>), and Cambero Acosta &amp; de Anda-Jáuregui's open repository (2025, <code>PMC12212526</code>). Cryptographic checksums in <a href='manifest_sha256_galphimia.json' style='color:var(--teal);text-decoration:underline;'><code>manifest_sha256_galphimia.json</code></a>.",
+        footSub: "Cheminformatics & Structural Bioinformatics", footBack: "Back to main portfolio"
+      }
+    };
+
+    const state = { lang: "es", cohort: "specific", ppi: "all", showPw: true, dockKey: "82H", surf: false, spin: false };
+    let cy = null;
+    let rawGraph = null;
+    let viewer3d = null;
+    const $ = (s) => document.querySelector(s);
+
+    function renderChemTable() {
+      const tb = $("#chem-tbody");
+      tb.innerHTML = CHEM_TABLE.map(r => {
+        const coh = state.lang === "es" ? r.cohEs : r.cohEn;
+        const pBadge = r.pains === "0" ? `<span class="badge-cls cls-ok">0</span>` : `<span class="badge-cls cls-fail">${r.pains}</span>`;
+        const cBadge = r.ch37 === "0" ? `<span class="badge-cls cls-blue">0</span>` : (Number(r.ch37) >= 15 ? `<span class="badge-cls cls-fail">${r.ch37}</span>` : `<span class="mono">${r.ch37}</span>`);
+        return `<tr>
+          <td class="mono"><strong>${r.id}</strong></td>
+          <td><strong>${r.name}</strong></td>
+          <td>${coh}</td>
+          <td class="mono"><a href="https://pubchem.ncbi.nlm.nih.gov/compound/${r.cid}" target="_blank" rel="noopener noreferrer" style="color:var(--teal);text-decoration:underline;">${r.cid}</a>${r.chembl !== "—" ? " · " + r.chembl : ""}</td>
+          <td class="mono">${r.form}</td>
+          <td class="mono">${r.mw}</td>
+          <td class="mono">${r.pt}</td>
+          <td class="mono">${r.mpo}</td>
+          <td>${pBadge}</td>
+          <td>${cBadge}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    function applyLang() {
+      const dict = I18N[state.lang];
+      document.documentElement.lang = state.lang;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.getAttribute("data-i18n");
+        if (dict[k]) el.innerHTML = dict[k];
+      });
+      $("#img-fig1").src = `assets/img/galphimia_fig1_cheminformatics_${state.lang}.png`;
+      $("#img-fig2").src = `assets/img/galphimia_fig2_network_sensitivity_${state.lang}.png`;
+      $("#img-fig3").src = `assets/img/galphimia_fig3_docking_prolif_${state.lang}.png`;
+      renderChemTable();
+      renderDockPills();
+      updateDockTelemetry();
+      if (cy) updateCyFilter();
+    }
+
+    // ---- Cytoscape.js Interactive Network ----
+    async function initCy() {
+      try {
+        const resp = await fetch("assets/data/cytoscape_galphimia_network.json");
+        rawGraph = await resp.json();
+        $("#cy-loading").classList.add("hidden");
+        cy = cytoscape({
+          container: $("#cy-viewer"),
+          elements: [...rawGraph.nodes, ...rawGraph.edges],
+          style: [
+            { selector: "node", style: {
+              "label": "data(label)", "color": "#f8fafc", "font-size": "9px", "font-weight": "700",
+              "text-valign": "bottom", "text-margin-y": "4px", "text-outline-color": "#0b1220", "text-outline-width": "2px",
+              "width": "22px", "height": "22px", "border-width": "1.5px", "border-color": "#0f172a"
+            }},
+            { selector: "node[type='compound_galphimine']", style: { "background-color": "#14b8a6", "shape": "hexagon", "width": "26px", "height": "26px" }},
+            { selector: "node[type='compound_flavonoid']", style: { "background-color": "#ef4444", "shape": "diamond", "width": "28px", "height": "28px" }},
+            { selector: "node[type='target_specific']", style: { "background-color": "#38bdf8", "width": "24px", "height": "24px" }},
+            { selector: "node[type='target_flavonoid']", style: { "background-color": "#f87171", "width": "23px", "height": "23px", "border-color": "#fef2f2" }},
+            { selector: "node[?is_docking_target]", style: { "background-color": "#f59e0b", "width": "32px", "height": "32px", "border-width": "3px", "border-color": "#ffffff" }},
+            { selector: "node[type='pathway']", style: { "background-color": "#a855f7", "shape": "round-rectangle", "width": "26px", "height": "18px", "font-size": "8px" }},
+            { selector: "edge", style: { "curve-style": "bezier", "width": "1.3px", "opacity": "0.55" }},
+            { selector: "edge[etype='ct_pred_galphimine']", style: { "line-color": "#14b8a6", "line-style": "dashed", "opacity": "0.38" }},
+            { selector: "edge[etype='ct_exp_flavonoid']", style: { "line-color": "#ef4444", "width": "1.7px", "opacity": "0.62" }},
+            { selector: "edge[etype='ppi']", style: { "line-color": "#94a3b8", "width": "2.0px", "opacity": "0.78" }},
+            { selector: "edge[etype='target_pathway']", style: { "line-color": "#c084fc", "line-style": "dotted", "opacity": "0.45" }},
+            { selector: ":selected", style: { "border-width": "3.5px", "border-color": "#5eead4", "opacity": "1" }}
+          ],
+          layout: { name: "cose", animate: false, padding: 26, nodeRepulsion: 9500, idealEdgeLength: 62 }
+        });
+
+        cy.on("tap", "node", (evt) => {
+          const d = evt.target.data();
+          $("#cy-tel-node").textContent = d.label.slice(0, 18);
+          if (d.type.startsWith("compound")) {
+            $("#cy-tel-hub").textContent = `MW ${d.mw} · PAINS ${d.pains}`;
+            $("#cy-tel-meta").textContent = `TPSA ${d.tpsa} · MPO ${d.cns_mpo}`;
+            $("#cy-tel-note").innerHTML = `<strong>${d.label}</strong> (PubChem <code>${d.pubchem_cid}</code>, cLogP ${d.clogp}, Ro5 viol: ${d.lipinski_viol}): ${d.sar_note}`;
+          } else if (d.type.startsWith("target")) {
+            const deg = state.cohort === "specific" ? (state.ppi === "no_tm" ? d.deg_a2_notm : d.deg_a2_all) : (state.ppi === "no_tm" ? d.deg_ab_notm : d.deg_ab_all);
+            $("#cy-tel-hub").textContent = `Deg ${deg} · OT ${d.ot_anxiety}`;
+            $("#cy-tel-meta").textContent = d.is_docking_target ? "NR3C1 · 7PRX (3D)" : (d.origin === "Flavonoid_Injected_Only" ? "FHC Flavonoid" : `Galph ${d.n_galph_p010}/9`);
+            $("#cy-tel-note").innerHTML = `<strong>${d.label}</strong> (${d.uniprot || "HGNC"} · ${d.target_class}) — ${d.origin === "Flavonoid_Injected_Only" ? (state.lang === "es" ? "Inyectado exclusivamente por flavonoides ubicuos (ChEMBL 37); ausente en A2." : "Injected exclusively by ubiquitous flavonoids (ChEMBL 37); absent in A2.") : (state.lang === "es" ? `Diana específica de galphiminas (Prob máx ${d.max_st_prob}, Open Targets Ansiedad ${d.ot_anxiety}).` : `Galphimine-specific target (max Prob ${d.max_st_prob}, Open Targets Anxiety ${d.ot_anxiety}).`)}`;
+          } else {
+            $("#cy-tel-hub").textContent = `FDR ${d.fdr}`;
+            $("#cy-tel-meta").textContent = `FE ${d.fe}×`;
+            $("#cy-tel-note").innerHTML = `<strong>${d.label}</strong> (${d.id}) — Genes (n≥2): <code>${d.genes}</code>`;
+          }
+        });
+        updateCyFilter();
+      } catch (err) {
+        $("#cy-loading").innerHTML = "<span>Error loading Cytoscape.js network JSON.</span>";
+      }
+    }
+
+    function updateCyFilter() {
+      if (!cy) return;
+      cy.batch(() => {
+        cy.nodes().forEach(n => {
+          const d = n.data();
+          let show = true;
+          if (state.cohort === "specific" && d.cohort === "flavonoid_injected") show = false;
+          if (!state.showPw && d.type === "pathway") show = false;
+          n.style("display", show ? "element" : "none");
+        });
+        cy.edges().forEach(e => {
+          const d = e.data();
+          let show = true;
+          if (state.cohort === "specific" && d.cohort === "flavonoid_injected") show = false;
+          if (!state.showPw && d.etype === "target_pathway") show = false;
+          if (d.etype === "ppi") {
+            if (state.ppi === "no_tm" && !d.survives_no_tm) show = false;
+            if (state.ppi === "physical" && !d.is_physical) show = false;
+          }
+          e.style("display", show ? "element" : "none");
+        });
+      });
+      const visTgt = cy.nodes().filter(n => n.style("display") === "element" && n.data("type").startsWith("target")).length;
+      const visPpi = cy.edges().filter(e => e.style("display") === "element" && e.data("etype") === "ppi").length;
+      const cohTxt = state.cohort === "specific" ? (state.lang === "es" ? "A2 Específico" : "A2 Specific") : (state.lang === "es" ? "AB + Flavonoides" : "AB + Flavonoids");
+      const ppiTxt = state.ppi === "all" ? "STRING ≥0.4" : (state.ppi === "no_tm" ? (state.lang === "es" ? "Sin TM" : "No TM") : (state.lang === "es" ? "Física" : "Physical"));
+      $("#cy-mode-badge").textContent = `${cohTxt} · ${ppiTxt}`;
+      $("#cy-tel-node").textContent = cohTxt;
+      $("#cy-tel-counts").textContent = `${visTgt} ${state.lang === "es" ? "dianas" : "targets"} · ${visPpi} PPI`;
+      $("#cy-tel-hub").textContent = state.cohort === "mixed" && state.ppi === "no_tm" ? "PIK3R1 (#1 FHC!)" : (state.cohort === "mixed" ? "PTGS2 / MAOA" : "ADRB2 / PTGS2 / NR3C1");
+      $("#cy-tel-meta").textContent = state.ppi === "no_tm" ? (state.cohort === "specific" ? "-78.3% aristas" : "-83.6% aristas") : (state.cohort === "specific" ? "FE 2.73× (Ansiedad)" : "Jaccard 0.609 (FHC)");
+      cy.layout({ name: "cose", animate: false, padding: 24, nodeRepulsion: 9500, idealEdgeLength: 58 }).run();
+    }
+
+    // ---- 3Dmol.js Interactive Docking Pocket ----
+    function renderDockPills() {
+      const wrap = $("#dock-pills");
+      wrap.innerHTML = DOCK_COMPLEXES.map(c =>
+        `<button type="button" class="var-pill ${c.key === state.dockKey ? "active" : ""}" data-dock="${c.key}">${state.lang === "es" ? c.pillEs : c.pillEn}</button>`
+      ).join("");
+      wrap.querySelectorAll("[data-dock]").forEach(b => b.addEventListener("click", () => {
+        state.dockKey = b.getAttribute("data-dock");
+        renderDockPills();
+        load3dComplex();
+      }));
+    }
+
+    function updateDockTelemetry() {
+      const c = DOCK_COMPLEXES.find(x => x.key === state.dockKey) || DOCK_COMPLEXES[0];
+      $("#pdb-badge").textContent = c.badge;
+      $("#dt-lig").textContent = c.lig;
+      $("#dt-vina").textContent = c.vina;
+      $("#dt-prolif").textContent = c.prolif;
+      $("#dt-polar").textContent = c.polar;
+      $("#dt-note").textContent = state.lang === "es" ? c.noteEs : c.noteEn;
+    }
+
+    async function load3dComplex() {
+      updateDockTelemetry();
+      if (typeof $3Dmol === "undefined") return;
+      const c = DOCK_COMPLEXES.find(x => x.key === state.dockKey) || DOCK_COMPLEXES[0];
+      $("#mol3d-loading").classList.remove("hidden");
+      try {
+        const resp = await fetch(c.file);
+        const pdbText = await resp.text();
+        if (!viewer3d) {
+          viewer3d = $3Dmol.createViewer($("#mol3d-viewer"), { backgroundColor: "#0b1220" });
+        }
+        viewer3d.clear();
+        viewer3d.addModel(pdbText, "pdb");
+        viewer3d.setStyle({ chain: "A" }, { cartoon: { color: "#475569", opacity: 0.85 } });
+        const pocketResis = [560, 563, 564, 570, 604, 611, 623, 642, 735, 739];
+        viewer3d.addStyle({ chain: "A", resi: pocketResis }, { stick: { radius: 0.14, colorscheme: "orangeCarbon" } });
+        viewer3d.setStyle({ chain: "L" }, { stick: { radius: 0.24, color: c.color } });
+        if (state.surf) {
+          viewer3d.addSurface($3Dmol.SurfaceType.VDW, { opacity: 0.26, color: "#94a3b8" }, { chain: "A", resi: pocketResis });
+        }
+        [564, 570, 611, 623, 642].forEach(r => {
+          const atoms = viewer3d.selectedAtoms({ chain: "A", resi: r, atom: "CA" });
+          if (atoms.length) {
+            viewer3d.addLabel(`${atoms[0].resn}${r}`, { position: atoms[0], fontSize: 11, fontColor: "#f8fafc", backgroundColor: "rgba(15,23,42,0.75)", backgroundOpacity: 0.8 });
+          }
+        });
+        viewer3d.zoomTo({ chain: "L" }, 350);
+        viewer3d.zoom(0.82);
+        viewer3d.spin(state.spin ? "y" : false);
+        viewer3d.render();
+      } catch (e) {
+        console.error(e);
+      } finally {
+        $("#mol3d-loading").classList.add("hidden");
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      // Language toggle
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.lang = btn.getAttribute("data-lang");
+          document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b === btn));
+          applyLang();
+        });
+      });
+
+      // Cytoscape toolbar
+      document.querySelectorAll("[data-cohort]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.cohort = btn.getAttribute("data-cohort");
+          document.querySelectorAll("[data-cohort]").forEach(b => {
+            b.classList.remove("active", "warn-active");
+            if (b === btn) b.classList.add(state.cohort === "mixed" ? "warn-active" : "active");
+          });
+          updateCyFilter();
+        });
+      });
+      document.querySelectorAll("[data-ppi]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.ppi = btn.getAttribute("data-ppi");
+          document.querySelectorAll("[data-ppi]").forEach(b => b.classList.toggle("active", b === btn));
+          updateCyFilter();
+        });
+      });
+      $("#btn-pw-toggle").addEventListener("click", (e) => {
+        state.showPw = !state.showPw;
+        e.currentTarget.classList.toggle("active", state.showPw);
+        updateCyFilter();
+      });
+      $("#btn-fit").addEventListener("click", () => { if (cy) cy.fit(undefined, 26); });
+
+      // 3Dmol controls
+      $("#btn3dZoom").addEventListener("click", () => { if (viewer3d) { viewer3d.zoomTo({ chain: "L" }, 350); viewer3d.zoom(0.82); } });
+      $("#btn3dFull").addEventListener("click", () => { if (viewer3d) viewer3d.zoomTo({}, 400); });
+      $("#btn3dSurf").addEventListener("click", (e) => { state.surf = !state.surf; e.currentTarget.classList.toggle("active", state.surf); load3dComplex(); });
+      $("#btn3dSpin").addEventListener("click", (e) => { state.spin = !state.spin; e.currentTarget.classList.toggle("active", state.spin); if (viewer3d) viewer3d.spin(state.spin ? "y" : false); });
+
+      // Lightbox
+      document.querySelectorAll("[data-zoom]").forEach(img => {
+        img.addEventListener("click", () => { $("#lbImg").src = img.src; $("#lightbox").classList.add("open"); });
+      });
+      $("#lbClose").addEventListener("click", () => $("#lightbox").classList.remove("open"));
+      $("#lightbox").addEventListener("click", (e) => { if (e.target.id === "lightbox") $("#lightbox").classList.remove("open"); });
+
+      applyLang();
+      setTimeout(() => { initCy(); load3dComplex(); }, 180);
+    });
+  </script>
+</body>
+</html>

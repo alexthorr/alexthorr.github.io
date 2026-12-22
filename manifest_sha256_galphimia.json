@@ -1,0 +1,67 @@
+{
+  "study": "Galphimia glauca Cav. — Q1 Network Pharmacology & Validated NR3C1 (7PRX) Structural Audit",
+  "author": "PhD Alejandro Hernández Herrera",
+  "generated_utc": "2026-12-22T19:26:10.687376+00:00",
+  "databases_and_versions": {
+    "PubChem": "PUG-REST (2026-12-22)",
+    "ChEMBL": "ChEMBL_37 (uncensored human single proteins <= 10 uM)",
+    "OpenTargets": "GraphQL API (MONDO_0005618 >= 0.10 U MONDO_0001942 >= 0.05; N=622)",
+    "STRING": "v12.0 (Homo sapiens taxid 9606, add_nodes=0)",
+    "Reactome": "v99 (audited for entity multiplicity; gene-level ORA via STRING v12.0)",
+    "RCSB_PDB": "7PRX (2.20 A, wild-type NR3C1 LBD, Postel et al. NSMB 2023)",
+    "RDKit": "2026.9.3",
+    "AutoDock_Vina": "1.2.7 (redocking pose1 RMSD = 0.209 A, seed=20261018, ex=16)",
+    "Meeko": "0.8.0",
+    "ProLIF": "2.2.3 (negative control +1000 A = 0 contacts)"
+  },
+  "assets_sha256": {
+    "assets/img/galphimia_fig1_cheminformatics_es.png": {
+      "sha256": "1158ccabcddcb22b8aade1466533dd189a97a77731398757743443ec7e07f72b",
+      "bytes": 672541
+    },
+    "assets/img/galphimia_fig1_cheminformatics_en.png": {
+      "sha256": "0bf5f240d8bfa0c6ddc27c7371a573a22b13dec912710aef9f0d201e40940b38",
+      "bytes": 667405
+    },
+    "assets/img/galphimia_fig2_network_sensitivity_es.png": {
+      "sha256": "eca19cc34d0f5f71bb74e0e9439c117e0062b15c4f401db08bdca56343a9d3a7",
+      "bytes": 565609
+    },
+    "assets/img/galphimia_fig2_network_sensitivity_en.png": {
+      "sha256": "d657982b5bc30ae4d7f5457ab3128976a445cfc5f99ae09a16c161935c9b26b5",
+      "bytes": 566773
+    },
+    "assets/img/galphimia_fig3_docking_prolif_es.png": {
+      "sha256": "64bf903a1479bace49ff18bf56283ee75c5dfeb0974fd847074136437e2beda1",
+      "bytes": 509305
+    },
+    "assets/img/galphimia_fig3_docking_prolif_en.png": {
+      "sha256": "4aac7cd1c9937b68696e526be1fa8a1bf50b64391fca71dc75acf793c49713c6",
+      "bytes": 503897
+    },
+    "assets/img/galphimia_2d_structures_grid.png": {
+      "sha256": "a22dca6b4a7658ebba14da5c548cec478990e2acad53359ad5fb42ef168bda4a",
+      "bytes": 183210
+    },
+    "assets/pdb/7PRX_82H_native.pdb": {
+      "sha256": "52639c5eeede9564f42f56548db09ec4b04b3537d84ed3c2451ffde5d297a69d",
+      "bytes": 167670
+    },
+    "assets/pdb/7PRX_GalphimineB.pdb": {
+      "sha256": "093ba5c76a01b3d9f0bf0039d3eafbcd2f66514747e81397e9f98534c238e967",
+      "bytes": 167021
+    },
+    "assets/pdb/7PRX_Quercetin.pdb": {
+      "sha256": "67d7216b05dda0b78efc731b397ed5f869932b3f7155107c416d081843274d11",
+      "bytes": 165836
+    },
+    "assets/pdb/7PRX_GallicAcid.pdb": {
+      "sha256": "22ad97be2db8293951da0ea89633d63796f89ed31a49ad64b9bd978197e5a6c2",
+      "bytes": 165046
+    },
+    "assets/data/cytoscape_galphimia_network.json": {
+      "sha256": "4154addb838f7ba6c7bbaf8f2ec97b144f532043c565761a985a7d4b61730d8e",
+      "bytes": 60592
+    }
+  }
+}
