@@ -17,7 +17,7 @@ window.BIOQUIMICA_FM_CONFIG = {
   whatsappPhone: "528715834513",
 
   // Enlace de invitación a la Comunidad de WhatsApp de Bioquímica FM
-  whatsappCommunityUrl: "https://chat.whatsapp.com/Lwe2mREF8SSLphsebGJ4B6",
+  whatsappCommunityUrl: "https://chat.whatsapp.com/Jb46TH90RHYGVM6u3NQ6w9",
 
   // Redes sociales verificadas
   socials: {
