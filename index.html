@@ -3,112 +3,628 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bioquímica FM — Alejandro Hernández Herrera | Bioquímica Estructural y Docking</title>
-  <meta name="description" content="Divulgación científica en Bioquímica Estructural, Resistencia Antimicrobiana, talleres prácticos 100 % sin programación y cursos de Docking Molecular por Alejandro Hernández Herrera." />
-  <link rel="stylesheet" href="./assets/styles.css" />
+  <title>PhD Alejandro Hernández Herrera | Quimioinformática &amp; Bioinformática Estructural</title>
+  <meta name="description" content="Portafolio computacional del Dr. Alejandro Hernández Herrera: Docking molecular, ADMET, Machine Learning (QSAR), predicción del efecto de mutaciones y cursos aplicados de bioinformática." />
+  <meta property="og:title" content="PhD Alejandro Hernández Herrera — Quimioinformática &amp; Bioinformática Estructural" />
+  <meta property="og:description" content="Estudios computacionales reproducibles listos para publicación (Docking, ADMET, ML, Mutaciones) y formación práctica en herramientas bioinformáticas." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://alexthorr.github.io/" />
+  <meta property="og:image" content="https://alexthorr.github.io/assets/img/fig_5panels_es.webp" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f766e'/%3E%3Cpolygon points='32,12 49,22 49,42 32,52 15,42 15,22' fill='none' stroke='%23ffffff' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%235eead4'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
 </head>
 <body>
-  <nav class="site-nav">
+  <!-- Sticky Navigation -->
+  <header class="navbar">
     <div class="container nav-inner">
-      <a class="brand-mark" href="./">
-        <span class="brand-dot">BFM</span>
-        <span>Bioquímica FM</span>
+      <a href="#top" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 20.5 7 20.5 17 12 22 3.5 17 3.5 7"></polygon>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </span>
+        <span>
+          PhD Alejandro Hernández Herrera
+          <span class="brand-sub" data-i18n="brandSub">Quimioinformática · Bioinformática Estructural</span>
+        </span>
       </a>
-      <div class="nav-links">
-        <a href="./bioquimica-estructural/">Taller 16 h</a>
-        <a href="./docking-molecular/">Docking</a>
-        <a href="./recursos/">Recursos Gratis</a>
-        <a class="nav-cta" data-wa="inscripcion" href="#">Inscribirme por WhatsApp</a>
-      </div>
-    </div>
-  </nav>
 
-  <header class="hero">
-    <div class="container-narrow" style="text-align:center;">
-      <div class="badge-row" style="justify-content:center;">
-        <span class="badge highlight">Bioquímica Estructural Computacional</span>
-        <span class="badge">Resistencia Antimicrobiana</span>
-        <span class="badge accent">Inscripciones Abiertas · Enero</span>
-      </div>
-      <h1>Bioquímica FM</h1>
-      <p class="lead" style="margin:0 auto 1.35rem;">
-        Por <strong>Alejandro Hernández Herrera</strong>. Aprende a diseccionar estructuras 3D de proteínas, entender mecanismos de resistencia antimicrobiana y prepararte con rigor real antes de hacer Docking Molecular.
-      </p>
-      <div class="social-pills" style="justify-content:center;">
-        <a class="social-pill" href="https://www.youtube.com/@alexhernandezherrera5198" target="_blank" rel="noopener noreferrer">YouTube</a>
-        <a class="social-pill" href="https://www.tiktok.com/@alex3104hd" target="_blank" rel="noopener noreferrer">TikTok</a>
-        <a class="social-pill" href="https://www.instagram.com/alexqb31/" target="_blank" rel="noopener noreferrer">Instagram</a>
-        <a class="social-pill" href="https://www.linkedin.com/in/alejandro-hern%C3%A1ndez-herrera31/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <nav id="nav-links" class="nav-links" aria-label="Navegación principal">
+        <a href="#proyecto" data-i18n="navProject">Proyecto Destacado</a>
+        <a href="gaa-pompe.html" data-i18n="navGaa">Caso GAA (3D)</a>
+        <a href="galphimia-network.html" data-i18n="navGalph">Caso Red (G. glauca)</a>
+        <a href="#servicios" data-i18n="navServices">Servicios</a>
+        <a href="#cursos" data-i18n="navCourses">Cursos</a>
+        <a href="#divulgacion" data-i18n="navOutreach">Divulgación</a>
+        <a href="#contacto" data-i18n="navContact">Contacto</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="lang-toggle" role="group" aria-label="Idioma / Language">
+          <button type="button" class="lang-btn active" data-lang="es">ES</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <a href="#contacto" class="btn btn-primary btn-sm nav-cta-desktop" data-i18n="navCta">Cotizar proyecto</a>
+        <button type="button" id="nav-toggle" class="nav-toggle" aria-label="Abrir menú" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
       </div>
     </div>
   </header>
 
-  <main class="section" style="padding-top:2.4rem;">
-    <div class="container-narrow">
-      <div class="hub-stack">
-        <a class="hub-link featured" href="./bioquimica-estructural/">
-          <div>
-            <span class="card-tag accent" style="margin-bottom:0.45rem;">Inscripciones abiertas · $1,200 MXN</span>
-            <div class="hub-title">Taller Intensivo: Bioquímica Estructural Computacional (16 h)</div>
-            <div class="hub-desc">100 % sin programación · Enfoque en Resistencia Antimicrobiana · En vivo por Google Meet + grabaciones · Viernes y sábado del 8 al 30 de enero, 6:00–8:00 p. m. (hora del centro de México).</div>
+  <main id="top">
+    <!-- Hero + Live Interactive 3D Molecular Lab -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            <span data-i18n="heroEyebrow">Investigación Computacional · Artículos Originales · Formación</span>
           </div>
-          <span class="hub-arrow">→</span>
-        </a>
 
-        <a class="hub-link wa-featured" data-wa="comunidad" href="#">
-          <div>
-            <span class="card-tag wa" style="margin-bottom:0.45rem;">Gratis · WhatsApp</span>
-            <div class="hub-title">Únete a la Comunidad + Kits .pse de PyMOL de YouTube</div>
-            <div class="hub-desc">Recibe los avisos semanales de nuevos episodios de resistencia antimicrobiana, encuestas de temas y acceso a los archivos descargables de cada clase.</div>
-          </div>
-          <span class="hub-arrow" style="color:var(--wa-dark);">→</span>
-        </a>
+          <h1>PhD Alejandro Hernández Herrera</h1>
+          <p class="hero-role" data-i18n="heroRole">
+            Quimioinformática, Descubrimiento de Fármacos in silico y Predicción Estructural de Mutaciones
+          </p>
+          <p class="hero-lead" data-i18n="heroLead">
+            Ayudo a investigadores, grupos académicos y tesistas a generar estudios computacionales reproducibles listos para publicación (Docking, ADMET, Machine Learning y análisis estructural de proteínas), además de impartir formación práctica en herramientas bioinformáticas.
+          </p>
 
-        <a class="hub-link" href="./recursos/">
-          <div>
-            <span class="card-tag teal" style="margin-bottom:0.45rem;">Biblioteca interactiva</span>
-            <div class="hub-title">Fichas Estructurales de los Episodios de Divulgación</div>
-            <div class="hub-desc">Explora las fichas interactivas HTML con mutaciones, distancias en Å y PDBs verificados (Episodio 1 disponible: Proteasa de VIH-1 y GRL-14213A).</div>
+          <div class="hero-cta">
+            <a href="#contacto" class="btn btn-primary" data-prefill="research" data-i18n="ctaQuote">Solicitar cotización de estudio</a>
+            <a href="gaa-pompe.html" class="btn btn-secondary" data-i18n="ctaGaa">Caso 3D: GAA (Pompe) →</a>
+            <a href="galphimia-network.html" class="btn btn-secondary" data-i18n="ctaGalph">Caso Red: G. glauca →</a>
+            <a href="#cursos" class="btn btn-secondary" data-i18n="ctaCourses">Explorar cursos aplicados</a>
           </div>
-          <span class="hub-arrow">→</span>
-        </a>
 
-        <a class="hub-link" href="./docking-molecular/">
-          <div>
-            <span class="card-tag" style="margin-bottom:0.45rem;">Siguiente nivel · Lista de espera</span>
-            <div class="hub-title">Curso de Docking Molecular y ProLIF (Próxima edición)</div>
-            <div class="hub-desc">Preparación rigurosa a pH 7.4 con Meeko, validación por redocking (RMSD &lt; 2.0 Å), metales/aguas puente y análisis estructural con ProLIF.</div>
+          <div class="social-row">
+            <a class="social-pill" href="https://www.linkedin.com/in/alejandro-hern%C3%A1ndez-herrera31/" target="_blank" rel="noopener noreferrer">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+              LinkedIn
+            </a>
+            <a class="social-pill" href="https://www.instagram.com/alexqb31/" target="_blank" rel="noopener noreferrer">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+              @alexqb31
+            </a>
+            <a class="social-pill" href="https://github.com/alexthorr" target="_blank" rel="noopener noreferrer">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-1.95c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a10.96 10.96 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13v3.16c0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+              GitHub
+            </a>
+            <a class="social-pill" href="mailto:alexhdz3110@gmail.com">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-10 6L2 7"></path></svg>
+              alexhdz3110@gmail.com
+            </a>
           </div>
-          <span class="hub-arrow">→</span>
-        </a>
 
-        <a class="hub-link" href="https://www.youtube.com/@alexhernandezherrera5198" target="_blank" rel="noopener noreferrer">
-          <div>
-            <span class="card-tag amber" style="margin-bottom:0.45rem;">Clases gratuitas semanales</span>
-            <div class="hub-title">Canal de YouTube — Clases 3D en PyMOL</div>
-            <div class="hub-desc">Disecciones estructurales de artículos recientes de resistencia antimicrobiana en bacterias, hongos y virus.</div>
+          <div class="hero-metrics">
+            <div class="metric-chip">
+              <span class="metric-value" data-i18n="metric1Val">4 Sitios</span>
+              <span class="metric-label" data-i18n="metric1Lbl">Alostéricos NS5-RdRp</span>
+            </div>
+            <div class="metric-chip">
+              <span class="metric-value" data-i18n="metric2Val">0.396 Å</span>
+              <span class="metric-label" data-i18n="metric2Lbl">RMSD redocking 5I3Q</span>
+            </div>
+            <div class="metric-chip">
+              <span class="metric-value" data-i18n="metric3Val">100%</span>
+              <span class="metric-label" data-i18n="metric3Lbl">Conservación DENV 1–4</span>
+            </div>
+            <div class="metric-chip">
+              <span class="metric-value" data-i18n="metric4Val">2 Motores</span>
+              <span class="metric-label" data-i18n="metric4Lbl">Consenso ADMET + RDKit</span>
+            </div>
           </div>
-          <span class="hub-arrow">→</span>
-        </a>
+        </div>
+
+        <!-- Interactive 3Dmol.js Lab Frame -->
+        <aside id="visor3d" class="lab-card" aria-label="Visor 3D molecular interactivo">
+          <div class="lab-header">
+            <div class="lab-title-group">
+              <span class="lab-live-dot" aria-hidden="true"></span>
+              <span class="lab-title" data-i18n="labHeaderTitle">Visor 3D Interactivo · NS5-RdRp (DENV-3)</span>
+            </div>
+            <span id="lab-pdb-badge" class="lab-pdb-badge">PDB 5I3Q · C02</span>
+          </div>
+
+          <div id="lab-tabs" class="lab-tabs" role="tablist" aria-label="Complejos proteína-ligando"></div>
+
+          <div class="viewer-stage">
+            <div id="mol3d-viewer"></div>
+            <div id="viewer-loading" class="viewer-loading">
+              <div class="spinner"></div>
+              <span data-i18n="labLoading">Cargando complejo 3D verificado...</span>
+            </div>
+            <div class="viewer-legend">
+              <span class="legend-item"><span id="legend-ligand-swatch" class="legend-swatch" style="background:#10b981;"></span> <span data-i18n="legLigand">Diterpeno líder</span></span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#f59e0b;"></span> <span data-i18n="legPocket">Residuos de contacto (≤ 4 Å)</span></span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#818cf8;"></span> <span data-i18n="legZinc">Iones estructurales Zn²⁺</span></span>
+            </div>
+            <div class="viewer-hint" data-i18n="labHint">Arrastra para rotar · Rueda para zoom</div>
+          </div>
+
+          <div class="lab-controls">
+            <button type="button" id="btn-zoom-pocket" class="lab-btn" data-i18n="btnZoomPocket">Zoom bolsillo</button>
+            <button type="button" id="btn-full-view" class="lab-btn" data-i18n="btnFullView">Proteína completa</button>
+            <button type="button" id="btn-surface" class="lab-btn" data-i18n="btnSurface">Superficie</button>
+            <button type="button" id="btn-labels" class="lab-btn active" data-i18n="btnLabels">Etiquetas</button>
+            <button type="button" id="btn-spin" class="lab-btn" data-i18n="btnSpin">Rotar</button>
+          </div>
+
+          <div class="lab-info">
+            <div>
+              <span class="lab-stat-k" data-i18n="statAffinity">Afinidad Vina / Redocking</span>
+              <span id="stat-affinity" class="lab-stat-v mono">-6.76 kcal/mol · 0.396 Å</span>
+            </div>
+            <div>
+              <span class="lab-stat-k" data-i18n="statConservation">Conservación DENV 1–4</span>
+              <span id="stat-conservation" class="lab-stat-v mono">11/11 (100%)</span>
+            </div>
+            <div>
+              <span class="lab-stat-k" data-i18n="statClosest">Fórmula · Contacto mín.</span>
+              <span id="stat-closest" class="lab-stat-v mono">C20H20O6 · 3.21 Å</span>
+            </div>
+          </div>
+        </aside>
       </div>
-    </div>
+    </section>
+
+    <!-- Featured Case Study: BALLOTIFLORA -->
+    <section id="proyecto" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker" data-i18n="caseKicker">Caso de Estudio Destacado · BALLOTIFLORA</span>
+          <h2 data-i18n="caseSectionTitle">Evidencia de rigor científico y flujo listo para publicación</h2>
+          <p data-i18n="caseSectionDesc">
+            Ejemplo real de protocolo reproducible integrando biología estructural, cribado multi-sitio, quimioinformática ADMET y preparación de sistemas para dinámica molecular.
+          </p>
+        </div>
+
+        <div class="case-banner">
+          <div class="case-top">
+            <div>
+              <div class="case-badges">
+                <span class="badge badge-teal" data-i18n="badgeStatus">Manuscrito en preparación · Protocolo validado</span>
+                <span class="badge badge-amber" data-i18n="badgeDomain">Antivirales DENV · Productos Naturales</span>
+                <span class="badge badge-blue mono">PDB: 5I3Q · 6XD0 · 6XD1 · 2J7U</span>
+              </div>
+              <h3 data-i18n="caseTitle">
+                Inhibición Multi-Alostérica Pan-Serotipo de la Polimerasa NS5-RdRp del Virus del Dengue mediante Diterpenos de Salvia ballotiflora
+              </h3>
+              <p class="case-summary" data-i18n="caseSummary">
+                Estrategia jerarquizada en dos etapas sobre cuatro cavidades alostéricas de la polimerasa viral NS5-RdRp (N-Pocket 5I3Q, sitio inducible NITD-434 6XD0, túnel de ARN / Motivo F 6XD1 y Cavity B 2J7U) evaluando 11 diterpenos (icetexanos y abietanos), su conservación pan-serotipo DENV 1–4 y su perfil ADMET/PAINS en consenso.
+              </p>
+            </div>
+          </div>
+
+          <div class="pipeline-grid">
+            <div class="pipeline-step">
+              <span class="pipeline-num">ETAPA 01</span>
+              <h4 data-i18n="pipe1Title">Modelado y Conservación</h4>
+              <p data-i18n="pipe1Desc">Curación de secuencias DENV 1–4, modelado por homología (SWISS-MODEL), MAFFT/ConSurf y preservación de dedos de Zn²⁺.</p>
+            </div>
+            <div class="pipeline-step">
+              <span class="pipeline-num">ETAPA 02</span>
+              <h4 data-i18n="pipe2Title">Docking en 2 Etapas</h4>
+              <p data-i18n="pipe2Desc">AutoDock Vina 1.2.7 (exhaustiveness = 256) validado por redocking cristalográfico (RMSD 0.396–0.863 Å) sobre 4 cavidades.</p>
+            </div>
+            <div class="pipeline-step">
+              <span class="pipeline-num">ETAPA 03</span>
+              <h4 data-i18n="pipe3Title">ADMET Consenso y MedChem</h4>
+              <p data-i18n="pipe3Desc">Evaluación dual (ADMETlab 3.0 + Deep-PK) y auditoría RDKit: Lipinski/Pfizer/GSK, CYP450, HLM, hERG y alertas PAINS.</p>
+            </div>
+            <div class="pipeline-step">
+              <span class="pipeline-num">ETAPA 04</span>
+              <h4 data-i18n="pipe4Title">Paquete QC para DM</h4>
+              <p data-i18n="pipe4Desc">4 complejos verificados a pH 7.4 con estereoquímica auditada, cero choques estéricos (2.74–3.21 Å) listos para dinámica molecular.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quantitative Results Table -->
+        <div class="table-card">
+          <div class="table-header">
+            <div>
+              <h4 data-i18n="tableTitle">Resultados Cuantitativos: Afinidad Multi-Sitio (kcal/mol) y Perfil ADMET</h4>
+              <p data-i18n="tableSubtitle">Datos extraídos directamente de AutoDock Vina 1.2.7, ADMETlab 3.0 y Deep-PK (11 diterpenos de S. ballotiflora).</p>
+            </div>
+            <div class="seg-control" role="group">
+              <button type="button" class="seg-btn active" data-table-mode="leads" data-i18n="segLeads">3 Líderes Polifuncionales</button>
+              <button type="button" class="seg-btn" data-table-mode="all" data-i18n="segAll">Serie Completa (C1–C11)</button>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th data-i18n="thCompound">Compuesto</th>
+                  <th>N-Pocket (5I3Q)</th>
+                  <th>NITD-434 (6XD0)</th>
+                  <th>Motif F (6XD1)</th>
+                  <th>Cavity B (2J7U)</th>
+                  <th>QED / Fsp³</th>
+                  <th>HLM Inst.</th>
+                  <th>hERG (AL/DP)</th>
+                  <th data-i18n="thRules">Reglas L/P/G/GT</th>
+                  <th data-i18n="thRole">Rol Multi-Alostérico</th>
+                </tr>
+              </thead>
+              <tbody id="compounds-tbody"></tbody>
+            </table>
+          </div>
+          <div class="table-footnote" data-i18n="tableNote">
+            Controles nativos cristalográficos: 68E en 5I3Q (-9.85 kcal/mol), V0M en 6XD0 (-11.09 kcal/mol) y V0J en 6XD1 (-12.98 kcal/mol). Reglas = violaciones Lipinski / Pfizer / GSK / Golden Triangle. HLM &lt; 0.50 indica estabilidad microsomal favorable.
+          </div>
+        </div>
+
+        <!-- Publication Figures Gallery (ES/EN reactive) -->
+        <div id="figures-gallery" class="gallery-grid"></div>
+
+        <!-- Featured Case Study #2: GAA (Pompe Disease) — Variant Impact Q1 -->
+        <div id="caso-gaa" class="case-banner" style="margin-top: 36px; border-top: 3px solid var(--teal);">
+          <div class="case-top">
+            <div>
+              <div class="case-badges">
+                <span class="badge badge-teal" data-i18n="gaaBadge1">Caso Interactivo 3D · Estándar Q1/Q2</span>
+                <span class="badge badge-purple" data-i18n="gaaBadge2">Enfermedad de Pompe · Chaperonas Farmacológicas</span>
+                <span class="badge badge-blue mono">UniProt: P10253 · PDB: 5NN5 (2.00 Å)</span>
+              </div>
+              <h3 data-i18n="gaaTitle">
+                Priorización Estructural de 2,164 Variantes Missense en α-Glucosidasa Ácida Lisosomal (GAA)
+              </h3>
+              <p class="case-summary" data-i18n="gaaSummary">
+                Caso demostrativo público con trazabilidad SHA-256: calibración ClinGen SVI sin votación circular (AlphaMissense AUROC 0.9773 / PR-AUC 0.9966 vs. REVEL 0.9719 sobre 254 P/LP y 38 B/LB; 936 ClinVar VUS), auditoría de pH lisosomal PROPKA3 (22 cambios pH 4.8↔7.0), estabilidad ΔΔG antisimétrica (DDGun3D, error 0.000 kcal/mol) y visor interactivo 3Dmol.js en complejo con 1-deoxynojirimycin (NOJ).
+              </p>
+              <div class="hero-cta" style="margin-top: 16px;">
+                <a href="gaa-pompe.html" class="btn btn-primary btn-sm" data-i18n="gaaBtnOpen">Explorar caso interactivo 3D (GAA) →</a>
+                <a href="assets/pdf/dossier_consultoria_variantes_q1.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" data-i18n="gaaBtnPdf">Descargar Dossier de Consultoría (PDF)</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Featured Case Study #3: Galphimia glauca — Network Pharmacology Q1 & Validated Structural Falsification -->
+        <div id="caso-galphimia" class="case-banner" style="margin-top: 28px; border-top: 3px solid var(--amber);">
+          <div class="case-top">
+            <div>
+              <div class="case-badges">
+                <span class="badge badge-teal" data-i18n="galphBadge1">Red Interactiva + 3D · Estándar Q1/Q2</span>
+                <span class="badge badge-amber" data-i18n="galphBadge2">Farmacología de Redes · Productos Naturales</span>
+                <span class="badge badge-blue mono">ChEMBL 37 · STRING v12.0 · PDB 7PRX (0.209 Å)</span>
+              </div>
+              <h3 data-i18n="galphTitle">
+                Auditoría Q1 de Farmacología de Redes y Falsificación Estructural en Galphimia glauca (Ansiedad / NR3C1)
+              </h3>
+              <p class="case-summary" data-i18n="galphSummary">
+                Caso demostrativo con grafo interactivo Cytoscape.js y bolsillo 3Dmol.js: curación de 34 fitoquímicos (24 PubChem+RDKit; 9/9 galphiminas 0 PAINS), demostración empírica de asimetría ChEMBL 37 (0 vs. 85 dianas en quercetina) y Flavonoid Centrality (PIK3R1 hub #1 sin textmining), sensibilidad STRING (-78.3 % aristas sin textmining), ORA a nivel génico (hsa04080, GO:0007610) y validación/falsificación rígida en NR3C1 wild-type (7PRX, redocking 0.209 Å) + ProLIF 2.2.3.
+              </p>
+              <div class="hero-cta" style="margin-top: 16px;">
+                <a href="galphimia-network.html" class="btn btn-primary btn-sm" data-i18n="galphBtnOpen">Explorar red interactiva y Docking 3D (G. glauca) →</a>
+                <a href="https://github.com/alexthorr/galphimia-network-pharmacology-q1" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" data-i18n="galphBtnRepo">Ver repositorio reproducible (GitHub) ↗</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Computational Research Services -->
+    <section id="servicios" class="section section-white">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker" data-i18n="servicesKicker">Servicios de Investigación Computacional</span>
+          <h2 data-i18n="servicesTitle">Análisis in silico de alto rigor para artículos originales y tesis</h2>
+          <p data-i18n="servicesDesc">
+            Colaboración directa con grupos experimentales, médicos, químicos y estudiantes de posgrado. Entrego resultados reproducibles, interpretación mecanística y figuras listas para revistas indexadas.
+          </p>
+        </div>
+
+        <div class="cards-4">
+          <article class="service-card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 7l10 5 10-5-10-5z"></path><path d="m2 17 10 5 10-5"></path><path d="m2 12 10 5 10-5"></path></svg>
+            </div>
+            <h3 data-i18n="srv1Title">Docking Molecular y Cribado Virtual Multi-Sitio</h3>
+            <p data-i18n="srv1Desc">Identificación y priorización de candidatos terapéuticos frente a dianas proteicas con validación geométrica rigurosa.</p>
+            <ul class="check-list" data-i18n-list="srv1Items"></ul>
+            <a href="#contacto" class="btn btn-secondary btn-sm" data-prefill="research" data-topic="Docking Molecular / Cribado Virtual" data-i18n="srvCta">Cotizar este servicio</a>
+          </article>
+
+          <article class="service-card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>
+            </div>
+            <h3 data-i18n="srv2Title">Quimioinformática, ADMET Consenso y Machine Learning</h3>
+            <p data-i18n="srv2Desc">Caracterización farmacocinética, toxicológica y modelado predictivo SAR/QSAR para series químicas y productos naturales.</p>
+            <ul class="check-list" data-i18n-list="srv2Items"></ul>
+            <a href="#contacto" class="btn btn-secondary btn-sm" data-prefill="research" data-topic="Quimioinformática, ADMET y QSAR/ML" data-i18n="srvCta">Cotizar este servicio</a>
+          </article>
+
+          <article class="service-card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"></path></svg>
+            </div>
+            <h3 data-i18n="srv3Title">Efecto de Mutaciones, Modelado y Conservación</h3>
+            <p data-i18n="srv3Desc">Predicción del impacto estructural y funcional de variantes genéticas o polimorfismos en proteínas de interés clínico o viral.</p>
+            <ul class="check-list" data-i18n-list="srv3Items"></ul>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <a href="#contacto" class="btn btn-secondary btn-sm" data-prefill="research" data-topic="Predicción de Mutaciones y Modelado Estructural" data-i18n="srvCta">Cotizar este servicio</a>
+              <a href="gaa-pompe.html" class="btn btn-primary btn-sm" data-i18n="srv3Demo">Ver caso 3D (GAA) →</a>
+            </div>
+          </article>
+
+          <article class="service-card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="2.5"></circle><circle cx="18" cy="6" r="2.5"></circle><circle cx="12" cy="18" r="2.5"></circle><path d="M8.2 7.2 15.8 7.2M7.3 8.2 10.9 15.8M16.7 8.2 13.1 15.8"></path></svg>
+            </div>
+            <h3 data-i18n="srv4Title">Farmacología de Redes y Etnofarmacología Q1</h3>
+            <p data-i18n="srv4Desc">Diseño reproducible anti-desk-rejection para productos naturales, extractos y polifarmacología con validación estructural.</p>
+            <ul class="check-list" data-i18n-list="srv4Items"></ul>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <a href="#contacto" class="btn btn-secondary btn-sm" data-prefill="research" data-topic="Farmacología de Redes Q1 y Validación Estructural" data-i18n="srvCta">Cotizar este servicio</a>
+              <a href="galphimia-network.html" class="btn btn-primary btn-sm" data-i18n="srv4Demo">Ver caso Red (G. glauca) →</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="deliverable-strip">
+          <div class="deliverable-item">
+            <strong data-i18n="deliv1T">Figuras a 300 dpi (PNG/SVG)</strong>
+            <span data-i18n="deliv1D">Editables y maquetadas al estilo de revista científica.</span>
+          </div>
+          <div class="deliverable-item">
+            <strong data-i18n="deliv2T">Tablas y datos trazables</strong>
+            <span data-i18n="deliv2D">CSV/Markdown con métricas exactas y controles validados.</span>
+          </div>
+          <div class="deliverable-item">
+            <strong data-i18n="deliv3T">Sección de Métodos reproducible</strong>
+            <span data-i18n="deliv3D">Borrador técnico con versiones de software y parámetros.</span>
+          </div>
+          <div class="deliverable-item">
+            <strong data-i18n="deliv4T">Confidencialidad y soporte</strong>
+            <span data-i18n="deliv4D">Acompañamiento para responder observaciones de revisores.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Courses & Training -->
+    <section id="cursos" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker" data-i18n="coursesKicker">Academia y Formación Práctica</span>
+          <h2 data-i18n="coursesTitle">Cursos y talleres aplicados en bioinformática y quimioinformática</h2>
+          <p data-i18n="coursesDesc">
+            Aprende paso a paso a utilizar las mismas bases de datos y protocolos computacionales empleados en investigación publicable, desde fundamentos hasta flujos avanzados.
+          </p>
+        </div>
+
+        <div class="cards-4">
+          <article class="course-card">
+            <span class="course-level" data-i18n="c1Level">Nivel 1 · Fundamentos</span>
+            <h3 data-i18n="c1Title">Bases de Datos Biológicas y Predicción Funcional</h3>
+            <p data-i18n="c1Desc">Domina la minería de secuencias, anotación de dominios y evaluación del efecto de mutaciones con criterios de investigación.</p>
+            <div class="tool-tags">
+              <span class="tool-tag">UniProt</span>
+              <span class="tool-tag">InterPro</span>
+              <span class="tool-tag">PolyPhen-2</span>
+              <span class="tool-tag">RCSB PDB</span>
+            </div>
+          </article>
+
+          <article class="course-card">
+            <span class="course-level" data-i18n="c2Level">Nivel 2 · Estructural</span>
+            <h3 data-i18n="c2Title">Modelado de Proteínas y Análisis de Mutaciones</h3>
+            <p data-i18n="c2Desc">Construye, valida y visualiza modelos 3D proteicos evaluando conservación evolutiva e impacto estructural de variantes.</p>
+            <div class="tool-tags">
+              <span class="tool-tag">SWISS-MODEL</span>
+              <span class="tool-tag">AlphaFold</span>
+              <span class="tool-tag">PyMOL</span>
+              <span class="tool-tag">ConSurf</span>
+            </div>
+          </article>
+
+          <article class="course-card">
+            <span class="course-level" data-i18n="c3Level">Nivel 3 · Interacciones</span>
+            <h3 data-i18n="c3Title">Docking Molecular y Cribado Virtual Riguroso</h3>
+            <p data-i18n="c3Desc">Aprende preparación de complejos, definición de gridbox, validación de redocking (RMSD) y renderizado de figuras 3D.</p>
+            <div class="tool-tags">
+              <span class="tool-tag">AutoDock Vina</span>
+              <span class="tool-tag">Redocking RMSD</span>
+              <span class="tool-tag">Interacciones 2D/3D</span>
+            </div>
+          </article>
+
+          <article class="course-card">
+            <span class="course-level" data-i18n="c4Level">Nivel 4 · Avanzado</span>
+            <h3 data-i18n="c4Title">Quimioinformática, ADMET y Machine Learning</h3>
+            <p data-i18n="c4Desc">Evalúa druglikeness, alertas PAINS, metabolismo CYP450 y construye modelos predictivos QSAR reproducibles.</p>
+            <div class="tool-tags">
+              <span class="tool-tag">RDKit</span>
+              <span class="tool-tag">ADMETlab 3.0</span>
+              <span class="tool-tag">Deep-PK</span>
+              <span class="tool-tag">QSAR / ML</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="course-banner-cta">
+          <div>
+            <h4 data-i18n="courseBannerTitle">¿Buscas una próxima edición en vivo o un taller para tu laboratorio / universidad?</h4>
+            <p data-i18n="courseBannerDesc">Imparto cursos en vivo con práctica guiada, asesorías individuales y capacitaciones institucionales a medida.</p>
+          </div>
+          <a href="#contacto" class="btn btn-primary" data-prefill="course" data-topic="Próximas fechas de cursos / Taller institucional" data-i18n="courseBannerBtn">Consultar próximas fechas</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Science Outreach & Contact -->
+    <section id="divulgacion" class="section section-white">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker" data-i18n="outreachKicker">Divulgación Científica y Ecosistema Digital</span>
+          <h2 data-i18n="outreachTitle">Ciencia computacional clara, visual y aplicable</h2>
+          <p data-i18n="outreachDesc">
+            Comparto micro-cápsulas, casos de análisis molecular y recursos prácticos para acercar la quimioinformática y la biología estructural a estudiantes e investigadores.
+          </p>
+        </div>
+
+        <div class="outreach-grid">
+          <a class="channel-card" href="https://www.instagram.com/alexqb31/" target="_blank" rel="noopener noreferrer">
+            <div class="channel-top">
+              <span class="badge badge-amber">Instagram</span>
+              <span class="channel-handle">@alexqb31</span>
+            </div>
+            <h3 data-i18n="ch1Title">Divulgación en Video Corto</h3>
+            <p data-i18n="ch1Desc">Cápsulas visuales sobre descubrimiento de fármacos, docking molecular, proteínas y herramientas computacionales aplicadas.</p>
+            <strong style="color: var(--teal); font-size: 0.86rem;" data-i18n="ch1Link">Seguir en Instagram →</strong>
+          </a>
+
+          <a class="channel-card" href="https://www.linkedin.com/in/alejandro-hern%C3%A1ndez-herrera31/" target="_blank" rel="noopener noreferrer">
+            <div class="channel-top">
+              <span class="badge badge-blue">LinkedIn</span>
+              <span class="channel-handle">alejandro-hernández-herrera31</span>
+            </div>
+            <h3 data-i18n="ch2Title">Red Académica y Colaboraciones</h3>
+            <p data-i18n="ch2Desc">Trayectoria científica, alianzas de investigación, seminarios y contacto directo para proyectos interinstitucionales.</p>
+            <strong style="color: var(--teal); font-size: 0.86rem;" data-i18n="ch2Link">Conectar en LinkedIn →</strong>
+          </a>
+
+          <a class="channel-card" href="https://github.com/alexthorr" target="_blank" rel="noopener noreferrer">
+            <div class="channel-top">
+              <span class="badge badge-purple">GitHub</span>
+              <span class="channel-handle">@alexthorr</span>
+            </div>
+            <h3 data-i18n="ch3Title">Código y Portafolio Técnico</h3>
+            <p data-i18n="ch3Desc">Repositorios abiertos, scripts reproducibles y despliegue continuo de casos de estudio computacionales.</p>
+            <strong style="color: var(--teal); font-size: 0.86rem;" data-i18n="ch3Link">Ver perfil en GitHub →</strong>
+          </a>
+        </div>
+
+        <!-- Contact Section -->
+        <div id="contacto" style="padding-top: 12px;">
+          <div class="section-header">
+            <span class="section-kicker" data-i18n="contactKicker">Contacto Directo</span>
+            <h2 data-i18n="contactTitle">Iniciemos tu próximo estudio o capacitación</h2>
+            <p data-i18n="contactDesc">
+              Cuéntame brevemente tu objetivo científico o el curso que te interesa y te responderé con una propuesta clara de alcance, tiempos y entregables.
+            </p>
+          </div>
+
+          <div class="contact-grid">
+            <div class="contact-info-card">
+              <h3 data-i18n="contactBoxTitle">Canales directos</h3>
+              <p data-i18n="contactBoxDesc">Atiendo consultas para proyectos de investigación en español e inglés, asesorías de tesis y talleres para grupos académicos.</p>
+              <div class="direct-list">
+                <a class="direct-item" href="mailto:alexhdz3110@gmail.com">
+                  <div>
+                    <small data-i18n="lblEmail">Correo electrónico</small>
+                    <strong>alexhdz3110@gmail.com</strong>
+                  </div>
+                </a>
+                <a class="direct-item" href="https://www.linkedin.com/in/alejandro-hern%C3%A1ndez-herrera31/" target="_blank" rel="noopener noreferrer">
+                  <div>
+                    <small data-i18n="lblLinkedin">Perfil profesional</small>
+                    <strong>linkedin.com/in/alejandro-hernández-herrera31</strong>
+                  </div>
+                </a>
+                <a class="direct-item" href="https://www.instagram.com/alexqb31/" target="_blank" rel="noopener noreferrer">
+                  <div>
+                    <small data-i18n="lblInstagram">Divulgación científica</small>
+                    <strong>instagram.com/alexqb31</strong>
+                  </div>
+                </a>
+                <a class="direct-item" href="https://github.com/alexthorr" target="_blank" rel="noopener noreferrer">
+                  <div>
+                    <small data-i18n="lblGithub">Repositorios técnicos</small>
+                    <strong>github.com/alexthorr</strong>
+                  </div>
+                </a>
+              </div>
+            </div>
+
+            <div class="contact-form-card">
+              <h3 data-i18n="formTitle">Generar solicitud rápida</h3>
+              <form id="contact-form">
+                <div class="form-grid">
+                  <div class="form-field full">
+                    <label for="f-type" data-i18n="fTypeLbl">Tipo de solicitud</label>
+                    <select id="f-type">
+                      <option value="research" data-i18n="fTypeOpt1">Servicio de investigación (Docking / ADMET / ML / Mutaciones)</option>
+                      <option value="course" data-i18n="fTypeOpt2">Información de cursos y talleres en vivo</option>
+                      <option value="collab" data-i18n="fTypeOpt3">Colaboración académica / coautoría / ponencia</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label for="f-name" data-i18n="fNameLbl">Tu nombre / institución</label>
+                    <input id="f-name" type="text" data-i18n-placeholder="fNamePh" placeholder="Ej. Dra. María López — UNAM" required />
+                  </div>
+                  <div class="form-field">
+                    <label for="f-topic" data-i18n="fTopicLbl">Tema o blanco molecular / curso de interés</label>
+                    <input id="f-topic" type="text" data-i18n-placeholder="fTopicPh" placeholder="Ej. Docking y perfil ADMET de 20 derivados" required />
+                  </div>
+                  <div class="form-field full">
+                    <label for="f-msg" data-i18n="fMsgLbl">Detalles clave (plazo estimado, datos disponibles)</label>
+                    <textarea id="f-msg" rows="4" data-i18n-placeholder="fMsgPh" placeholder="Comparte brevemente qué necesitas lograr para tu artículo, tesis o curso..."></textarea>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary" data-i18n="btnSendMail">Abrir correo prellenado</button>
+                  <button type="button" id="btn-copy-brief" class="btn btn-secondary" data-i18n="btnCopyBrief">Copiar resumen</button>
+                </div>
+                <div id="form-feedback" class="form-feedback" role="status" aria-live="polite"></div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="footer">
     <div class="container footer-inner">
-      <div><strong>Bioquímica FM</strong> · Alejandro Hernández Herrera</div>
+      <div>
+        <strong>PhD Alejandro Hernández Herrera</strong> · <span data-i18n="footerNote">Portafolio Científico Computacional · Publicado en GitHub Pages.</span>
+      </div>
       <div class="footer-links">
-        <a href="./bioquimica-estructural/">Taller 16 h</a>
-        <a href="./docking-molecular/">Docking</a>
-        <a href="./recursos/">Recursos</a>
-        <a href="https://www.youtube.com/@alexhernandezherrera5198" target="_blank" rel="noopener noreferrer">YouTube</a>
-        <a href="https://www.tiktok.com/@alex3104hd" target="_blank" rel="noopener noreferrer">TikTok</a>
-        <a href="https://www.instagram.com/alexqb31/" target="_blank" rel="noopener noreferrer">Instagram</a>
         <a href="https://www.linkedin.com/in/alejandro-hern%C3%A1ndez-herrera31/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="https://www.instagram.com/alexqb31/" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a href="https://github.com/alexthorr" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="mailto:alexhdz3110@gmail.com">Email</a>
       </div>
     </div>
   </footer>
 
-  <script src="./config.js"></script>
+  <!-- Full-screen Figure Lightbox Modal -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Vista ampliada de figura científica">
+    <div class="lightbox-dialog">
+      <div class="lightbox-bar">
+        <span id="lb-title" class="lightbox-title"></span>
+        <div class="lightbox-btns">
+          <button type="button" id="lb-prev" class="lb-icon-btn" aria-label="Anterior">←</button>
+          <button type="button" id="lb-next" class="lb-icon-btn" aria-label="Siguiente">→</button>
+          <button type="button" id="lb-close" class="lb-icon-btn" aria-label="Cerrar">✕</button>
+        </div>
+      </div>
+      <div class="lightbox-img-wrap">
+        <img id="lb-img" src="" alt="" />
+      </div>
+      <div id="lb-caption" class="lightbox-caption"></div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>
