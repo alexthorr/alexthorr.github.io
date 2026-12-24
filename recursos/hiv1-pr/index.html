@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ficha Interactiva — Proteasa de VIH-1 y GRL-14213A (PDB: 6BZ2)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #1e40af;
+      --primary-soft: #dbeafe;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --accent: #be185d;
+      --accent-soft: #fce7f3;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --radius: 14px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0f766e 100%);
+      color: #ffffff;
+      padding: 2.6rem 1.5rem 2.2rem;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      background: rgba(255,255,255,0.16);
+      color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.22);
+    }
+    .badge.highlight { background: #be185d; border-color: #f472b6; }
+    h1 { margin: 0 0 0.6rem; font-size: clamp(1.6rem, 3.2vw, 2.35rem); line-height: 1.2; }
+    .subtitle { margin: 0; color: #cbd5e1; max-width: 820px; font-size: 1rem; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+      margin: -1.6rem auto 1.8rem;
+      position: relative;
+      z-index: 2;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.25rem;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 700; }
+    .kpi-value { font-size: 1.55rem; font-weight: 800; margin: 0.2rem 0; color: var(--primary); }
+    .kpi-value.accent { color: var(--accent); }
+    .kpi-value.teal { color: var(--teal); }
+    .kpi-sub { font-size: 0.82rem; color: var(--muted); }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 1.5rem 0 1.25rem;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.6rem;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 0.55rem 1rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .tab-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.4rem 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+    .card h2 { margin: 0 0 0.75rem; font-size: 1.25rem; color: var(--ink); }
+    .card h3 { margin: 1.1rem 0 0.5rem; font-size: 1.02rem; color: var(--primary); }
+
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+    .pill {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .pill.exp { background: var(--ok-soft); color: var(--ok); }
+    .pill.hyp { background: var(--amber-soft); color: var(--amber); }
+    .pill.err { background: var(--danger-soft); color: var(--danger); }
+    .pill.fluor { background: var(--accent-soft); color: var(--accent); }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      margin-bottom: 1rem;
+      align-items: center;
+    }
+    .controls input, .controls select {
+      padding: 0.5rem 0.8rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: #fff;
+      color: var(--ink);
+    }
+    .controls input { min-width: 240px; flex: 1; }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      padding: 0.68rem 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    tr:hover td { background: #f8fafc; }
+    .num { font-variant-numeric: tabular-nums; font-weight: 600; }
+    .good { color: var(--ok); font-weight: 700; }
+    .bad { color: var(--danger); font-weight: 700; }
+    code {
+      background: var(--surface-alt);
+      padding: 0.12rem 0.35rem;
+      border-radius: 5px;
+      font-size: 0.84em;
+      color: #0f172a;
+    }
+
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 0.95rem 1.15rem;
+      border-radius: 0 10px 10px 0;
+      margin: 1rem 0;
+      font-size: 0.92rem;
+    }
+    .callout.teal { border-left-color: var(--teal); background: var(--teal-soft); }
+    .callout.amber { border-left-color: var(--amber); background: var(--amber-soft); }
+
+    .bar-row { margin: 0.65rem 0; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.25rem; }
+    .bar-track { height: 12px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+
+    .residue-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.85rem;
+    }
+    .res-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      background: #fff;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .res-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .res-card .res-title { font-weight: 800; color: var(--primary); font-size: 0.96rem; }
+    .res-card .res-dist { font-size: 0.82rem; font-weight: 700; color: var(--accent); margin: 0.2rem 0; }
+    .res-card p { margin: 0.35rem 0 0; font-size: 0.83rem; color: var(--muted); }
+
+    .cta-box {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc;
+      border-radius: var(--radius);
+      padding: 2rem 1.75rem;
+      margin: 2rem 0 2.5rem;
+      box-shadow: var(--shadow);
+    }
+    .cta-box h2 { color: #ffffff; margin: 0 0 0.55rem; font-size: 1.4rem; }
+    .cta-box p { color: #cbd5e1; margin: 0 0 1.25rem; max-width: 780px; }
+    .cta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+    .cta-card {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 12px;
+      padding: 1.15rem 1.25rem;
+    }
+    .cta-card h3 { color: #38bdf8; margin: 0 0 0.4rem; font-size: 1.05rem; }
+    .cta-card.cadd h3 { color: #f472b6; }
+    .cta-btn {
+      display: inline-block;
+      margin-top: 0.8rem;
+      padding: 0.55rem 1.1rem;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+    .cta-card.cadd .cta-btn { background: #be185d; }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      padding: 0 1rem 2rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div style="margin-bottom:0.85rem;"><a href="../" style="color:#cbd5e1;font-size:0.85rem;font-weight:700;text-decoration:none;">← Volver a Bioquímica FM · Recursos</a></div>
+      <div class="badge-row">
+        <span class="badge">Bioquímica Estructural &amp; Resistencia Antimicrobiana</span>
+        <span class="badge highlight">PDB Primario: 6BZ2 (1.67 Å)</span>
+        <span class="badge">UniProt: P03366 (aa 501–599)</span>
+        <span class="badge">Modalidad A · Evidencia Experimental</span>
+      </div>
+      <h1>Proteasa de VIH-1 y GRL-14213A (Compuesto 5)</h1>
+      <p class="subtitle">
+        Cómo un núcleo tricíclico <strong>crn-THF</strong>, un ligando <strong>Cp-Abt</strong> y <strong>dos átomos de flúor en P1</strong> superan la multirresistencia extrema a darunavir, bloquean la dimerización a 0.1 nM y penetran el SNC. Referencia: Ghosh et al., <em>ChemMedChem</em> 2018; 13(8): 803–815 (DOI: 10.1002/cmdc.201700824).
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Potencia WT (HIV<sub>LAI</sub>)</div>
+        <div class="kpi-value">17 pM</div>
+        <div class="kpi-sub">IC<sub>50</sub> = 0.017 nM · K<sub>i</sub> = 14 pM (&gt;150× DRV)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Rescate en HIV<sub>DRV</sub><sup>R</sup><sub>P51</sub></div>
+        <div class="kpi-value accent">2.8 nM</div>
+        <div class="kpi-sub">vs. 4,672 nM de Darunavir (<strong>1,668×</strong> más potente)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Anti-dimerización (FRET)</div>
+        <div class="kpi-value teal">0.1 nM</div>
+        <div class="kpi-sub">≥1,000× más potente que DRV (100 nM)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Nivel cerebral (rata + RTV)</div>
+        <div class="kpi-value">32.6 nM</div>
+        <div class="kpi-sub">~1,880× IC<sub>50</sub> a 360 min (n = 2; con ritonavir)</div>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" onclick="showTab('mecanismo', this)">1. Mecanismo &amp; Auditoría 6BZ2</button>
+      <button class="tab-btn" onclick="showTab('mutaciones', this)">2. Tabla Interactiva de Mutaciones</button>
+      <button class="tab-btn" onclick="showTab('sar', this)">3. Serie SAR &amp; Fisicoquímica</button>
+      <button class="tab-btn" onclick="showTab('residuos', this)">4. Mapa de Residuos Clave</button>
+      <button class="tab-btn" onclick="showTab('pdbs', this)">5. Estructuras PDB &amp; PyMOL</button>
+    </nav>
+
+    <!-- PANEL 1 -->
+    <section id="mecanismo" class="panel active">
+      <div class="card">
+        <h2>Eje Mecanístico: ESTRUCTURA → INTERACCIONES → MECANISMO → FUNCIÓN</h2>
+        <div class="two-col">
+          <div>
+            <h3>Por qué falla Darunavir en mutantes MDR (<code>3UCB</code>, <code>6MKL</code>)</h3>
+            <p>
+              La proteasa de VIH-1 es un <strong>homodímero obligado</strong> (99 aa por cadena; residuos <code>501–599</code> de UniProt <code>P03366</code>). Mutaciones acumuladas en el bucle 80s (<code>V82A/I</code>, <code>I84V</code>), pared del bolsillo (<code>D30N</code>, <code>V32I</code>, <code>I47V</code>) y bisagra del <em>flap</em> (<code>M46L</code>, <code>I54L/M</code>, <code>L90M</code>) producen:
+            </p>
+            <ul>
+              <li><strong>Expansión de la cavidad:</strong> <code>Pro81 CA–CA</code> aumenta de <code>17.91 Å</code> (WT <code>2IEN</code>) a <code>18.44 Å</code> (<code>PR20</code>, <code>3UCB</code>) y <code>18.65 Å</code> (<code>P51</code>, <code>6MKL</code>).</li>
+              <li><strong>Remodelación de la bisagra del flap:</strong> desplazamiento hasta <code>4.16 Å</code> en <code>Glu35/Asp35</code> (RMSD 198 Cα = <code>1.005 Å</code>).</li>
+              <li><strong>Ruptura del anclaje S2′:</strong> <code>D30N</code> elimina el puente de H directo de la anilina de DRV con la cadena lateral de la posición 30 (<code>2.73 Å</code> en WT → ausente en <code>3UCB</code>).</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Cómo rescata GRL-14213A (<code>6BZ2</code>, <code>6PRF</code>, <code>6MKL</code>)</h3>
+            <ul>
+              <li><span class="pill exp">Evidencia experimental</span> <strong>P2 (<code>crn-THF</code>):</strong> conserva puentes de H al esqueleto (<code>Asp29.N</code> <code>2.93 Å</code>, <code>Asp30.N</code> <code>3.19 Å</code>) y empaqueta los 4 átomos pesados laterales de <code>Ile47</code> (<code>3.29–3.99 Å</code>).</li>
+              <li><span class="pill exp">Evidencia experimental</span> <strong>P2′ (<code>Cp-Abt</code>):</strong> desplazado <code>1.09 Å</code> frente a DRV; forma puente de H fuerte con <code>Asp30'.OD2</code> (<code>2.49 Å</code>), <code>C–H···O</code> con <code>Asp29'</code> (<code>3.25 Å</code>) y recupera contacto con <code>Asn30'</code> (<code>2.87 Å</code>) incluso en <code>PR20</code> (<code>6PRF</code>).</li>
+              <li><span class="pill fluor">Candado 3,5-diF en P1</span> <strong><code>F1</code></strong> sella el <em>flap</em> con <code>Ile50.N</code> (<code>2.89 Å</code>), <code>Gly49.C</code> (<code>2.77 Å</code>, multipolar ortogonal) y <code>Pro81</code> (<code>2.56 Å</code>); <strong><code>F2</code></strong> interactúa con <code>Arg8'</code> (<code>3.41 Å</code>, puente salino <code>Arg8'–Asp29</code> de <code>2.69 Å</code>) y <code>Val82'</code> (<code>3.37 Å</code>).</li>
+              <li><span class="pill hyp">Hipótesis estructural</span> <strong>Acción dual anti-dimerización:</strong> el bloqueo FRET a <code>0.1 nM</code> (≥1,000× DRV) sugiere secuestro de monómeros nacientes en torno a <code>Asp29/Asp30/Arg8</code> (sin estructura cristalográfica de monómero libre aún).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Hallazgo de auditoría directa sobre coordenadas de <code>6BZ2</code> (discrepancia con el texto):</strong>
+          El texto del artículo (pág. 8) atribuye la interacción multipolar ortogonal <code>C–F···C=O</code> a <code>Gly48</code> (2.8–2.9 Å). Sin embargo, tanto la Figura 5 como la medición directa en <code>6BZ2</code> (y en <code>6OGR</code>, <code>6MKL</code> y <code>6PRF</code>) demuestran que el contacto ocurre con <strong><code>Gly49.C</code> (<code>2.77 Å</code> en alt A; <code>2.89 Å</code> en alt B)</strong>, mientras <code>Gly48</code> queda a &gt;4.2 Å. Además, <code>6BZ2</code> y <code>2IEN</code> portan las 5 mutaciones estabilizantes pseudo-WT (<code>Q7K, L33I, L63I, C67A, C95A</code>) respecto a UniProt <code>P03366</code>.
+        </div>
+
+        <div class="callout amber">
+          <strong>Lectura crítica obligatoria:</strong> El dato de penetración cerebral en ratas (<code>32.6 ± 1.4 nM</code>) proviene de <strong>n = 2 animales</strong> co-administrados con <strong>ritonavir</strong> (8.33 mg/kg, inhibidor de CYP3A4 y P-gp), sin medir fracción libre cerebral (<em>K<sub>p,uu,brain</sub></em>). Con <code>MW = 706.8 Da</code> y <code>XLogP = 5.4</code>, solubilidad y unión a proteínas plasmáticas siguen siendo retos traslacionales abiertos.
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 2 -->
+    <section id="mutaciones" class="panel">
+      <div class="card">
+        <h2>Panel Interactivo de Variantes Resistentes (Tablas 2 y 3 — Ghosh et al., 2018)</h2>
+        <div class="controls">
+          <input id="mutSearch" type="text" placeholder="Filtrar por variante o mutación (ej. V82A, I84V, G48V, P51, LPV)..." oninput="renderMutTable()" />
+          <select id="mutGroup" onchange="renderMutTable()">
+            <option value="all">Todas las variantes (11)</option>
+            <option value="drv">Panel DRV-resistente (Tabla 2)</option>
+            <option value="pi">Panel 7 PI aprobados (Tabla 3)</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Variante viral</th>
+                <th>Mutaciones en Proteasa (vs. NL4-3)</th>
+                <th>ATV IC<sub>50</sub> (nM)</th>
+                <th>DRV IC<sub>50</sub> (nM) [FC]</th>
+                <th>Comp. 3 sin F (nM) [FC]</th>
+                <th>Inhibidor 5 / GRL-14213A (nM) [FC]</th>
+                <th>Ventaja 5 vs. DRV</th>
+              </tr>
+            </thead>
+            <tbody id="mutBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 3 -->
+    <section id="sar" class="panel">
+      <div class="card">
+        <h2>Relación Estructura–Actividad (SAR, Tabla 1) y Propiedades Fisicoquímicas</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Inhibidor</th>
+                <th>P2</th>
+                <th>P1</th>
+                <th>P2′</th>
+                <th>K<sub>i</sub> WT (pM)</th>
+                <th>IC<sub>50</sub> WT HIV<sub>LAI</sub> (nM)</th>
+                <th>IC<sub>50</sub> DRV<sup>R</sup><sub>P51</sub> (nM)</th>
+                <th>IDs / Descriptores (PubChem / PDB)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Darunavir (1)</strong></td>
+                <td><code>bis-THF</code></td>
+                <td>Fenilo</td>
+                <td><code>4-NH2-Ph</code></td>
+                <td class="num">16</td>
+                <td class="num">1.6 <em>(texto: 2.8)</em></td>
+                <td class="num bad">4,672 ± 1,263</td>
+                <td>PDB <code>017</code> · CID <code>213039</code> · CHEMBL1323 · MW 547.7 · XLogP 2.9 · TPSA 149 Å²</td>
+              </tr>
+              <tr>
+                <td><strong>Compuesto 23</strong></td>
+                <td><code>crn-THF</code></td>
+                <td>Fenilo</td>
+                <td><code>4-NH2-Ph</code></td>
+                <td class="num">13</td>
+                <td class="num">2.8</td>
+                <td class="num">n.d.</td>
+                <td>Sustitución aislada de P2 (<code>bis-THF → crn-THF</code>)</td>
+              </tr>
+              <tr>
+                <td><strong>Compuesto 3 (GRL-12113A)</strong></td>
+                <td><code>crn-THF</code></td>
+                <td>Fenilo (sin F)</td>
+                <td><code>Cp-Abt</code></td>
+                <td class="num">40</td>
+                <td class="num">0.26</td>
+                <td class="num">34 ± 10</td>
+                <td>PDB <code>7O7</code> (<code>5TYR</code>) · MW 670.8 Da</td>
+              </tr>
+              <tr>
+                <td><strong>Compuesto 4</strong></td>
+                <td><code>crn-THF</code></td>
+                <td><code>3,5-diF-Ph</code></td>
+                <td><code>4-NH2-Ph</code></td>
+                <td class="num">4</td>
+                <td class="num">1.7</td>
+                <td class="num">486 ± 52</td>
+                <td>Nota: el texto pág. 5 lo llama por errata "2-F", es 3,5-diF</td>
+              </tr>
+              <tr>
+                <td><strong>Compuesto 21</strong></td>
+                <td><code>crn-THF</code></td>
+                <td><code>3-F-Ph</code></td>
+                <td><code>Cp-Abt</code></td>
+                <td class="num good">0.3</td>
+                <td class="num">0.055 ± 0.0024</td>
+                <td class="num">n.d.</td>
+                <td>Monoflúor <em>meta</em>: menor K<sub>i</sub> aparente, pero 3.2× menos potente en células que <strong>5</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Compuesto 22</strong></td>
+                <td><code>crn-THF</code></td>
+                <td><code>4-F-Ph</code></td>
+                <td><code>Cp-Abt</code></td>
+                <td class="num">5</td>
+                <td class="num">0.25</td>
+                <td class="num">n.d.</td>
+                <td>Monoflúor <em>para</em>: geometría subóptima hacia <code>Gly49/Ile50</code> y <code>Arg8'</code></td>
+              </tr>
+              <tr style="background:#fdf2f8;">
+                <td><strong>Compuesto 5 (GRL-14213A)</strong></td>
+                <td><code>crn-THF</code></td>
+                <td><strong><code>3,5-diF-Ph</code></strong></td>
+                <td><strong><code>Cp-Abt</code></strong></td>
+                <td class="num good">14</td>
+                <td class="num good">0.017 ± 0.004</td>
+                <td class="num good">2.8 ± 0.2</td>
+                <td>PDB <code>7OA</code> (<code>6BZ2</code>) · CID <code>132281921</code> · MW 706.8 · XLogP 5.4 · TPSA 176 Å² · SI ~2.47×10<sup>6</sup></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Comparación visual de inhibición de dimerización (FRET, Fig. 2 — razón CFP<sup>A/B</sup>)</h3>
+        <p style="font-size:0.86rem;color:var(--muted);margin-top:0;">Razón &gt; 1.0 indica dimerización activa; razón &lt; 1.0 indica disrupción de dimerización de monómeros (prueba de Wilcoxon vs. sin fármaco).</p>
+        <div class="bar-row">
+          <div class="bar-head"><span>Sin fármaco (control basal)</span><span>1.07 (dimerización activa)</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:92%;background:#64748b;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-head"><span>Darunavir 10 nM (no significativo, P = 0.3816)</span><span>1.04</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:88%;background:#94a3b8;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-head"><span>Darunavir 100 nM (P = 0.004)</span><span>0.89</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:66%;background:#16a34a;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-head"><span>GRL-14213A 0.1 nM (P = 0.0459 — activo a 1,000× menos dosis que DRV)</span><span>0.97</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:76%;background:#be185d;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-head"><span>GRL-14213A 100 nM (P = 0.0003)</span><span>0.80</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:52%;background:#831843;"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 4 -->
+    <section id="residuos" class="panel">
+      <div class="card">
+        <h2>Mapa de Residuos Clave Auditados en <code>6BZ2</code> (alt A, ocup. 0.55)</h2>
+        <p style="font-size:0.88rem;color:var(--muted);margin-top:0;">Todas las distancias en Å fueron medidas directamente sobre las coordenadas cristalográficas depositadas en RCSB PDB. Numeración PDB `1–99` (sumar `+500` para posición canónica en UniProt `P03366`).</p>
+        <div class="residue-grid">
+          <div class="res-card">
+            <div class="res-title">Asp25 / Asp25′ (UniProt 525)</div>
+            <div class="res-dist">O18···OD1/OD2 = 2.36–3.09 Å</div>
+            <p>Díada catalítica aspártica en el fondo del túnel. El hidroxilo (*R*-HEA) mimetiza el estado de transición tetraédrico y desplaza el agua catalítica.</p>
+          </div>
+          <div class="res-card">
+            <div class="res-title">B:Gly49 &amp; B:Ile50 (Punta del flap)</div>
+            <div class="res-dist">F1···Gly49.C = 2.77 Å | F1···Ile50.N = 2.89 Å</div>
+            <p>Interacción multipolar ortogonal <code>C–F···C=O</code> con <strong>Gly49</strong> (corrigiendo errata Gly48) + interacción polar <code>C–F···H–N</code> con Ile50. Conservada en <code>6PRF</code> y <code>6MKL</code>.</p>
+          </div>
+          <div class="res-card">
+            <div class="res-title">Agua del flap (B:HOH305)</div>
+            <div class="res-dist">Ile50.N = 2.95/3.02 Å | O10/O22 = 2.49/3.00 Å</div>
+            <p>Agua tetraédrica conservada que une ambos <em>flaps</em> con la sulfonamida y el carbamato. Error crítico en Docking: eliminarla rompe la geometría de unión real.</p>
+          </div>
+          <div class="res-card">
+            <div class="res-title">B:Asp29 &amp; B:Asp30 (Subsitio S2)</div>
+            <div class="res-dist">O2···Asp29.N = 2.93 Å | O1···Asp30.N = 3.19 Å</div>
+            <p>Anclaje de cadena principal del núcleo tricíclico <code>crn-THF</code>. Al apuntar al esqueleto peptídico, las mutaciones laterales no pueden abolir estos puentes.</p>
+          </div>
+          <div class="res-card">
+            <div class="res-title">B:Ile47 (Pared hidrofóbica S2)</div>
+            <div class="res-dist">CB 3.29 · CG2 3.74 · CD1 3.89 · CG1 3.99 Å</div>
+            <p>A diferencia del <code>bis-THF</code> de DRV, el <code>crn-THF</code> contacta los <strong>cuatro átomos pesados</strong> de la cadena lateral de <code>Ile47</code>, maximizando contactos de van der Waals.</p>
+          </div>
+          <div class="res-card">
+            <div class="res-title">A:Asp30 &amp; A:Asp29 (Subsitio S2′)</div>
+            <div class="res-dist">N2···Asp30.OD2 = 2.49 Å | C29···Asp29.OD2 = 3.25 Å</div>
+            <p>El grupo extendido <code>Cp-Abt</code> (+1.09 Å vs. DRV) une cadena principal y lateral en S2′, rescatando la mutación clínica <code>D30N</code> en <code>PR20</code> (<code>6PRF</code>: <code>2.87 Å</code>).</p>
+          </div>
+          <div class="res-card">
+            <div class="res-title">A:Arg8 — B:Asp29 (Par iónico)</div>
+            <div class="res-dist">F2···Arg8.NH2 = 3.41 Å | Arg8···Asp29 = 2.69 Å</div>
+            <p>El segundo flúor interactúa con el guanidinio de <code>Arg8'</code>, estabilizando indirectamente el puente salino inter-subunidad clave para el dímero.</p>
+          </div>
+          <div class="res-card">
+            <div class="res-title">A:Pro81, Val82, Ile84 (Bucle 80s)</div>
+            <div class="res-dist">F1···Pro81.CG = 2.56 Å | F2···Val82 = 3.37 Å</div>
+            <p>Epicentro de la resistencia a PI (<code>V82A/I</code>, <code>I84V</code>). En <code>P51</code> (<code>6MKL</code>) se ensancha +0.83 Å, pero <strong>5</strong> mantiene contactos de flúor con <code>Pro81</code> (<code>2.87 Å</code>).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 5 -->
+    <section id="pdbs" class="panel">
+      <div class="card">
+        <h2>Estructuras PDB Verificadas y Escenas del Kit PyMOL (<code>kit_alumno_HIV1_PR.pse</code>)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>PDB</th>
+                <th>Resolución</th>
+                <th>Complejo</th>
+                <th>RMSD vs. 6BZ2 (198 Cα)</th>
+                <th>Pro81 CA–CA</th>
+                <th>Escena PyMOL</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong><code>6BZ2</code></strong></td><td>1.67 Å</td><td>WT (pseudo-WT) + <strong>GRL-14213A (<code>7OA</code>)</strong></td><td>0.000 Å (ref.)</td><td>17.82 Å</td><td><code>F1, F2, F3</code></td></tr>
+              <tr><td><strong><code>2IEN</code></strong></td><td>1.30 Å</td><td>WT (pseudo-WT) + Darunavir (<code>017</code>)</td><td>0.200 Å</td><td>17.91 Å</td><td><code>F4</code></td></tr>
+              <tr><td><strong><code>5TYR</code></strong></td><td>1.80 Å</td><td>WT nativo exacto + Comp. 3 sin F (<code>7O7</code>)</td><td>0.578 Å</td><td>17.99 Å</td><td>Control P1</td></tr>
+              <tr><td><strong><code>5TYS</code></strong></td><td>2.01 Å</td><td>WT nativo exacto + GRL-14213A (<code>7OA</code>, <em>P6<sub>1</sub></em>)</td><td>0.596 Å</td><td>18.63 Å</td><td>Control cristal</td></tr>
+              <tr><td><strong><code>6OGR</code></strong></td><td>1.28 Å</td><td>Mutante <code>HIV_DRV^R_P30</code> + GRL-14213A</td><td>0.438 Å (mon.)</td><td>Sim. <em>P6<sub>1</sub>22</em></td><td>Validación P30</td></tr>
+              <tr><td><strong><code>6MKL</code></strong></td><td>1.70 Å</td><td>Mutante <code>HIV_DRV^R_P51</code> + GRL-14213A</td><td>0.750 Å</td><td>18.65 Å (+0.83)</td><td>Comparativa MDR</td></tr>
+              <tr><td><strong><code>3UCB</code></strong></td><td>1.38 Å</td><td>Mutante clínico <code>PR20</code> + Darunavir (×2)</td><td>1.025 Å</td><td>18.44 Å (+0.53)</td><td><code>F4, F5</code></td></tr>
+              <tr><td><strong><code>6PRF</code></strong></td><td>1.21 Å</td><td>Mutante clínico <code>PR20</code> + <strong>GRL-14213A</strong></td><td>0.894 Å</td><td>18.33 Å (+0.51)</td><td><code>F5</code> (Rescate)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout teal">
+          <strong>Incluye sesión interactiva lista para abrir:</strong> abre <code>kit_alumno_HIV1_PR.pse</code> en PyMOL y pulsa las teclas <code>F1</code> a <code>F5</code> (o consulta <code>guia_rapida_pymol.md</code>) para repetir todas las mediciones de la clase paso a paso.
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-box">
+      <h2>¿Quieres dominar el análisis estructural 3D y el diseño racional de fármacos con rigor Q1?</h2>
+      <p>
+        Esta ficha resume un estudio real auditado directamente sobre coordenadas experimentales de RCSB PDB, UniProt, InterPro, PubChem y ChEMBL. Si quieres construir estos análisis por tu cuenta —sin errores de "caja negra"—, explora nuestros programas de formación especializada:
+      </p>
+      <div class="cta-grid">
+        <div class="cta-card">
+          <h3>Curso de Bioquímica Estructural Aplicada</h3>
+          <p style="font-size:0.88rem;margin:0;">Domina arquitectura de proteínas, auditoría de archivos mmCIF/PDB, identificación de mutaciones de resistencia antimicrobiana y visualización de publicación en PyMOL desde cero.</p>
+          <a class="cta-btn" href="../../bioquimica-estructural/">Ver temario e inscripción →</a>
+        </div>
+        <div class="cta-card cadd">
+          <h3>Curso de Docking Molecular y ProLIF</h3>
+          <p style="font-size:0.88rem;margin:0;">Aprende preparación rigurosa a pH 7.4 con Meeko, validación por redocking (RMSD &lt; 2.0 Å), manejo de aguas puente y metales, huellas ProLIF y lectura crítica de <em>scores</em>.</p>
+          <a class="cta-btn" href="../../docking-molecular/">Ver temario e inscripción →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Episodio <code>2026-12-19_HIV1_Protease_GRL14213A</code> · Datos verificados en RCSB PDB, UniProtKB (<code>P03366</code>/<code>Q72874</code>), InterPro, PubChem y ChEMBL · Fuente primaria: Ghosh et al., <em>ChemMedChem</em> 2018; 13(8): 803–815.
+  </footer>
+
+  <script>
+    const MUTATIONS = [
+      { group: "drv", variant: "HIV-1 NL4-3 WT", muts: "Referencia wild-type", atv: "5.2 ± 0.3", drv: "3.7 ± 0.7 (1×)", c3: "0.26 ± 0.03 (1×)", c5: "0.016 ± 0.017 (1×)", gain: "231×" },
+      { group: "drv", variant: "HIV_DRV^R_P20", muts: "L10I/I15V/K20R/L24I/V32I/M36I/M46L/L63P/A71T/V82A/L89M (11 mut.)", atv: "> 1,000 (>192×)", drv: "60 ± 6 (16×)", c3: "0.18 ± 0.1 (0.7×)", c5: "0.0016 ± 0.002 (0.1×)", gain: "37,500×" },
+      { group: "drv", variant: "HIV_DRV^R_P30 (PDB 6OGR)", muts: "L10I/I15V/K20R/L24I/V32I/M36I/M46L/L63P/A71T/V82A/I84V/L89M (12 mut.)", atv: "> 1,000 (>192×)", drv: "134 ± 43 (36×)", c3: "1.4 ± 0.3 (5.3×)", c5: "0.015 ± 0.015 (1×)", gain: "8,933×" },
+      { group: "drv", variant: "HIV_DRV^R_P51 (PDB 6MKL)", muts: "L10I/I15V/K20R/L24I/V32I/L33F/M36I/M46L/I54M/L63P/A71T/V82I/I84V/L89M (14 mut.)", atv: "> 1,000 (>192×)", drv: "4,672 ± 1,263 (>1,000×)", c3: "34 ± 10 (131×)", c5: "2.8 ± 0.2 (175×)", gain: "1,668×" },
+      { group: "pi", variant: "HIV_SQV-5 μM", muts: "L10I/N37D/G48V/I54V/L63P/G73C/I84V/L90M", atv: "548 ± 177 (105×)", drv: "22 ± 6 (5.9×)", c3: "0.03 ± 0.01 (0.08×)", c5: "0.00020 ± 0.00002 (0.01×)", gain: "110,000×" },
+      { group: "pi", variant: "HIV_IDV-5 μM", muts: "L10F/L24I/M46I/I54V/L63P/A71V/G73S/V82T", atv: "59 ± 13 (11×)", drv: "42 ± 1 (11×)", c3: "0.012 ± 0.013 (0.03×)", c5: "0.00025 ± 0.00035 (0.02×)", gain: "168,000×" },
+      { group: "pi", variant: "HIV_NFV-5 μM", muts: "L10F/K20T/D30N/M46I/A71V/T74S", atv: "19 ± 1 (3.7×)", drv: "6.1 ± 0.8 (1.6×)", c3: "0.028 ± 0.02 (0.07×)", c5: "0.00068 ± 0.00045 (0.04×)", gain: "8,971×" },
+      { group: "pi", variant: "HIV_APV-5 μM", muts: "L10F/M46I/I50V/I84V", atv: "2.4 ± 0.7 (0.5×)", drv: "43 ± 22 (12×)", c3: "0.27 ± 0.1 (0.7×)", c5: "0.00001 ± 0.00001 (0.0006×)", gain: "4,300,000×" },
+      { group: "pi", variant: "HIV_LPV-5 μM", muts: "L10F/V32I/M46I/I47A/A71V/I84V", atv: "36 ± 9 (7×)", drv: "275 ± 64 (74×)", c3: "0.0026 ± 0.0006 (0.007×)", c5: "0.0000024 ± 0.0000016 (2.4 fM)", gain: ">10^8×*" },
+      { group: "pi", variant: "HIV_ATV-5 μM", muts: "L23I/E34Q/K43I/M46I/I50L/G51A/L63P/A71V/V82T", atv: "> 1,000 (>192×)", drv: "26 ± 1 (7×)", c3: "0.19 ± 0.06 (0.5×)", c5: "0.02 ± 0.01 (1.3×)", gain: "1,300×" },
+      { group: "pi", variant: "HIV_TPV-15 μM", muts: "L10I/L33I/M36I/M46I/I54V/K55R/I62V/L63P/A71V/G73S/V82T/L90M/I93L", atv: "> 1,000 (>192×)", drv: "41 ± 3 (11×)", c3: "0.057 ± 0.03 (0.15×)", c5: "0.00037 ± 0.00007 (0.02×)", gain: "110,811×" }
+    ];
+
+    function showTab(id, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function renderMutTable() {
+      const q = document.getElementById('mutSearch').value.trim().toLowerCase();
+      const grp = document.getElementById('mutGroup').value;
+      const body = document.getElementById('mutBody');
+      const rows = MUTATIONS.filter(m => {
+        if (grp !== 'all' && m.group !== grp) return false;
+        if (!q) return true;
+        return (m.variant + " " + m.muts).toLowerCase().includes(q);
+      });
+      body.innerHTML = rows.map(r => `
+        <tr>
+          <td><strong>${r.variant}</strong></td>
+          <td><code>${r.muts}</code></td>
+          <td class="num">${r.atv}</td>
+          <td class="num ${r.drv.includes('4,672') || r.drv.includes('275') ? 'bad' : ''}">${r.drv}</td>
+          <td class="num">${r.c3}</td>
+          <td class="num good">${r.c5}</td>
+          <td class="num good">${r.gain}</td>
+        </tr>
+      `).join('');
+    }
+    renderMutTable();
+  </script>
+</body>
+</html>
